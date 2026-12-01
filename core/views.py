@@ -1,13 +1,20 @@
 from django.shortcuts import render, redirect
 from django.http import Http404
 from django.contrib import messages
-from django.core.mail import send_mail
+from django.core import signing
+from django.core.mail import EmailMessage, get_connection, send_mail
 from django.conf import settings
+from django.urls import reverse
 from content_pipeline.leads import record_lead
-from .forms import ContactForm
+from . import crm
+from .forms import ContactForm, QuoteRequestForm
+from .models import QuoteRequest
+from .quotes import US_STATES, active_plans, build_quote, pricing_payload
 from honeypot.decorators import check_honeypot  # Add this import
+from decimal import Decimal
 import logging
 import requests
+import time
 
 logger = logging.getLogger(__name__)
 
@@ -206,6 +213,23 @@ def privacy_policy(request):
 def terms_of_service(request):
     return render(request, 'core/terms_of_service.html')
 
+CONTACT_SALT = 'core.contact'
+FORM_MIN_SECONDS = 3             # a person cannot fill a form faster than this
+
+
+def _form_sent_too_fast(request, salt):
+    """True when a form came back without a valid start time, or within seconds of loading.
+
+    Each form page carries a signed timestamp in a hidden ``started`` field. A script that
+    posts without loading the page, or the instant it loads, fails this check.
+    """
+    try:
+        started = signing.loads(request.POST.get('started', ''), salt=salt)
+        return time.time() - float(started) < FORM_MIN_SECONDS
+    except (signing.BadSignature, TypeError, ValueError):
+        return True
+
+
 @check_honeypot
 def contact(request):
     """
@@ -214,7 +238,9 @@ def contact(request):
     if request.method == 'POST':
         form = ContactForm(request.POST)
         
-        if not turnstile_passed(request):
+        if _form_sent_too_fast(request, CONTACT_SALT):
+            messages.error(request, "That went through faster than we expected. Please check your message and send it again.")
+        elif not turnstile_passed(request):
             messages.error(request, "We couldn't confirm you're not a robot. Please try submitting the form again.")
         elif form.is_valid():
             try:
@@ -252,6 +278,7 @@ def contact(request):
                 )
                 
                 record_lead(request, "contact")
+                crm.send_contact(first_name, last_name, email, phone, comments, request)
                 messages.success(request, "Thank you for contacting us! Your message has been sent successfully.")
                 return redirect('core:contact')
                 
@@ -270,6 +297,210 @@ def contact(request):
     return render(request, 'core/contact.html', {
         'form': form,
         'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+        'started': signing.dumps(time.time(), salt=CONTACT_SALT),
+    })
+
+
+# ---------------------------------------------------------------------------
+# Instant quote (/quote/) -- added Dec 2026.
+#
+# A board enters its size, picks a service level and add-ons, and sees a price
+# straight away (computed in the browser from the pricing JSON below). Sending
+# the form recomputes the quote on the server, saves a QuoteRequest, emails the
+# team and shows a confirmation page. Prices are edited in the Django admin.
+# ---------------------------------------------------------------------------
+
+QUOTE_SALT = 'core.quote'
+QUOTE_LINK_MAX_AGE = 60 * 60 * 24 * 60   # confirmation links work for 60 days
+
+
+def _quote_sent_too_fast(request):
+    return _form_sent_too_fast(request, QUOTE_SALT)
+
+
+def _one_line(value):
+    return ' '.join(str(value).split())
+
+
+def _money(value):
+    return f'${value:,.0f}' if value == value.to_integral_value() else f'${value:,.2f}'
+
+
+def _notify_quote_request(request, quote):
+    """Email the team about a new quote request. The request is already saved, so a mail
+    failure is logged and never shown to the board."""
+    price = f'{_money(quote.monthly_estimate)}/mo' if quote.monthly_estimate is not None else 'CUSTOM QUOTE'
+    subject = (f'QUOTE REQUEST {quote.reference}: {quote.association_name}, '
+               f'{quote.units} units, {quote.plan_name}, {price}')
+    lines = [
+        f'{quote.name} asked for a quote on dynamitemanagement.com.',
+        '',
+        f'Association: {quote.association_name}',
+        f'Units:       {quote.units}',
+        f'State:       {quote.state}',
+        f'Community:   {quote.get_community_type_display() or "not given"}',
+        f'Today:       {quote.get_management_now_display() or "not given"}',
+        '',
+        f'Service:     {quote.plan_name}',
+    ]
+    if quote.is_custom:
+        lines.append('Estimate:    none shown. This size or service needs a custom quote.')
+    else:
+        lines.append(f'Estimate:    {_money(quote.monthly_estimate)} a month, '
+                     f'{_money(quote.annual_estimate)} a year with add-ons')
+    if quote.addons:
+        lines.append('Add-ons:')
+        for item in quote.addons:
+            count = f' x {item["quantity"]}' if item.get('quantity') else ''
+            covered = f' ({item["included"]} included)' if item.get('included') else ''
+            lines.append(f'  - {item["name"]}{count}{covered}: ${item["annual"]} a year')
+    lines += [
+        '',
+        f'Name:   {quote.name}',
+        f'Email:  {quote.email}',
+        f'Phone:  {quote.phone or "not given"}',
+    ]
+    if quote.notes:
+        lines += ['', 'Notes:', quote.notes]
+    lines += [
+        '',
+        'Reply to this email to answer the board directly.',
+        'Record: ' + request.build_absolute_uri(reverse('admin:core_quoterequest_change', args=[quote.pk])),
+    ]
+    try:
+        EmailMessage(
+            subject=subject[:200],
+            body='\n'.join(lines),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=settings.QUOTE_NOTIFY_EMAILS,
+            reply_to=[quote.email],
+            connection=get_connection(timeout=10),   # never hang the board's request on mail
+        ).send(fail_silently=False)
+    except Exception:  # noqa: BLE001 -- the lead is saved; never lose it over a mail error
+        logger.exception('Could not email quote request %s', quote.reference)
+
+
+def _quote_initial(source):
+    """Starting values for the form, from a failed POST or from ?units=&plan=&state= links."""
+    fields = ('plan', 'units', 'state', 'community_type', 'management_now',
+              'name', 'email', 'phone', 'association_name', 'notes')
+    initial = {field: _one_line(source.get(field, ''))[:200] for field in fields}
+    initial['notes'] = str(source.get('notes', ''))[:3000]
+    return initial
+
+
+@check_honeypot
+def quote(request):
+    """Instant quote page and form."""
+    plans = list(active_plans())
+    errors = []
+
+    if request.method == 'POST':
+        form = QuoteRequestForm(request.POST)
+        if _quote_sent_too_fast(request):
+            errors.append('That went through faster than we expected. Please check your details and send again.')
+        elif not turnstile_passed(request):
+            errors.append("We couldn't confirm you're not a robot. Please try sending the form again.")
+        elif form.is_valid():
+            data = form.cleaned_data
+            plan = next(p for p in plans if p.pk == data['plan'].pk)
+            result = build_quote(plan, data['units'], request.POST)
+            saved = QuoteRequest.objects.create(
+                plan=plan,
+                plan_name=plan.name,
+                units=data['units'],
+                state=data['state'],
+                community_type=data['community_type'],
+                management_now=data['management_now'],
+                addons=result['addons'],
+                is_custom=result['is_custom'],
+                monthly_estimate=result['monthly'],
+                addons_annual=result['addons_annual'],
+                annual_estimate=result['annual'],
+                name=_one_line(data['name']),
+                email=data['email'],
+                phone=_one_line(data['phone']),
+                association_name=_one_line(data['association_name']),
+                notes=data['notes'],
+            )
+            _notify_quote_request(request, saved)
+            record_lead(request, 'quote')
+            crm.send_quote(saved, request)
+            return redirect('core:quote_sent', token=signing.dumps(saved.pk, salt=QUOTE_SALT))
+        else:
+            for field_errors in form.errors.values():
+                errors.extend(field_errors)
+        initial = _quote_initial(request.POST)
+        chosen = {slug[len('addon_'):]: request.POST.get('qty_' + slug[len('addon_'):], '')
+                  for slug in request.POST if slug.startswith('addon_')}
+    else:
+        initial = _quote_initial(request.GET)
+        chosen = {}
+
+    plan_slugs = [p.slug for p in plans]
+    if initial['plan'] not in plan_slugs:
+        default = next((p for p in plans if p.is_default), plans[0] if plans else None)
+        initial['plan'] = default.slug if default else ''
+
+    # One row per fee-schedule line, tagged with the plans it belongs to so the page
+    # script can show the right ones for the chosen service level.
+    fee_lines = {}
+    for plan in plans:
+        for line in plan.addons.all():
+            if not line.active:
+                continue
+            row = fee_lines.setdefault(line.slug, {'line': line, 'plans': []})
+            row['plans'].append(plan.slug)
+    rows = sorted(fee_lines.values(), key=lambda r: (r['line'].order, r['line'].pk))
+    for row in rows:
+        row['plan_list'] = ' '.join(row['plans'])
+        row['checked'] = row['line'].slug in chosen
+        row['quantity'] = chosen.get(row['line'].slug) or row['line'].default_quantity
+
+    return render(request, 'core/quote.html', {
+        'plans': plans,
+        'addon_rows': [r for r in rows if r['line'].kind == 'addon'],
+        'owner_rows': [r for r in rows if r['line'].kind == 'owner'],
+        'pricing': pricing_payload(plans),
+        'initial': initial,
+        'errors': errors,
+        'states': US_STATES,
+        'community_choices': QuoteRequest.COMMUNITY_CHOICES,
+        'management_choices': QuoteRequest.MANAGEMENT_CHOICES,
+        'started': signing.dumps(time.time(), salt=QUOTE_SALT),
+        'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+    })
+
+
+def quote_sent(request, token):
+    """Confirmation page: the estimate the board was shown, behind an unguessable link."""
+    try:
+        pk = signing.loads(token, salt=QUOTE_SALT, max_age=QUOTE_LINK_MAX_AGE)
+        saved = QuoteRequest.objects.get(pk=pk)
+    except (signing.BadSignature, QuoteRequest.DoesNotExist, TypeError, ValueError):
+        raise Http404('Quote not found')
+    lines = []
+    if not saved.is_custom:
+        lines.append((
+            f'{saved.plan_name}, {saved.units} unit{"" if saved.units == 1 else "s"}',
+            f'{_money(saved.monthly_estimate * 12)} a year',
+        ))
+        for item in saved.addons:
+            label = item['name'] + (f' x {item["quantity"]}' if item.get('quantity') else '')
+            if Decimal(item['annual']) == 0 and item.get('included'):
+                amount = 'Included'
+            else:
+                amount = f'{_money(Decimal(item["annual"]))} a year'
+                if item.get('price_note'):
+                    amount += f', {item["price_note"]}'
+            lines.append((label, amount))
+    return render(request, 'core/quote_sent.html', {
+        'quote': saved,
+        'first_name': saved.name.split()[0] if saved.name.split() else '',
+        'monthly_text': _money(saved.monthly_estimate) if saved.monthly_estimate is not None else '',
+        'annual_text': _money(saved.annual_estimate) if saved.annual_estimate is not None else '',
+        'lines': lines,
+        'robots_meta': 'noindex, nofollow',
     })
 
 

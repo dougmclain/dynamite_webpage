@@ -227,6 +227,20 @@ EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'info@hoafiscal.com')
 
+# Who gets an email when a board sends the instant quote form (/quote/).
+# Comma-separated; set QUOTE_NOTIFY_EMAILS in the Render environment to add people.
+QUOTE_NOTIFY_EMAILS = [
+    address.strip()
+    for address in os.environ.get('QUOTE_NOTIFY_EMAILS', 'info@hoafiscal.com').split(',')
+    if address.strip()
+]
+
+# Leads pipeline in HOA Fiscal (core/crm.py). Quote requests and contact-form messages are
+# posted to LEADS_API_URL with LEADS_API_KEY; with either one unset nothing is sent.
+# The key comes from Company > Leads > Website connections in HOA Fiscal.
+LEADS_API_URL = os.environ.get('LEADS_API_URL', '').strip()
+LEADS_API_KEY = os.environ.get('LEADS_API_KEY', '').strip()
+
 # For development, if DEBUG is True, use console backend to see emails in the console
 if DEBUG:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

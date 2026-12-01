@@ -974,3 +974,31 @@ body {
         margin-bottom: 1rem;
     }
 }
+
+/* Instant quote calls to action (hero, home page, main menu) */
+.hero-buttons .btn {
+    margin-bottom: 10px;   /* keeps rows apart when the buttons wrap */
+}
+
+.btn-quote {
+    background-color: var(--dynamite-orange);
+    border-color: var(--dynamite-orange);
+    color: #fff;
+}
+
+.btn-quote:hover,
+.btn-quote:focus {
+    background-color: #e85a1d;
+    border-color: #e85a1d;
+    color: #fff;
+}
+
+.navbar .nav-quote-link {
+    color: var(--dynamite-orange);
+    font-weight: 600;
+}
+
+.navbar .nav-quote-link:hover,
+.navbar .nav-quote-link:focus {
+    color: #ff8f5e;
+}

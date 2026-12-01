@@ -41,6 +41,10 @@ urlpatterns = [
     # Contact page
     path('contact/', views.contact, name='contact'),
 
+    # Instant quote: live price estimate, then a saved quote request
+    path('quote/', views.quote, name='quote'),
+    path('quote/sent/<str:token>/', views.quote_sent, name='quote_sent'),
+
     # Legal pages
     path('privacy-policy/', views.privacy_policy, name='privacy_policy'),
     path('terms-of-service/', views.terms_of_service, name='terms_of_service'),
