@@ -1,7 +1,7 @@
 from django.contrib import admin, messages
 
 from . import crm
-from .models import QuoteAddOn, QuotePlan, QuotePriceBand, QuoteRequest
+from .models import QuoteAddOn, QuoteIncludedGroup, QuotePlan, QuotePriceBand, QuoteRequest
 
 
 class QuotePriceBandInline(admin.TabularInline):
@@ -40,6 +40,25 @@ class QuoteAddOnAdmin(admin.ModelAdmin):
     @admin.display(description="Plans")
     def applies_to(self, obj):
         return ", ".join(plan.name for plan in obj.plans.all())
+
+
+@admin.register(QuoteIncludedGroup)
+class QuoteIncludedGroupAdmin(admin.ModelAdmin):
+    """The "Everything your association gets" list on the quote and confirmation pages.
+    One item per line. Tick the service levels each group applies to."""
+
+    list_display = ("name", "item_count", "applies_to", "active", "order")
+    list_editable = ("active", "order")
+    list_filter = ("active", "plans")
+    filter_horizontal = ("plans",)
+
+    @admin.display(description="Items")
+    def item_count(self, obj):
+        return len(obj.item_list())
+
+    @admin.display(description="Plans")
+    def applies_to(self, obj):
+        return ", ".join(plan.name for plan in obj.plans.all()) or "none"
 
 
 @admin.register(QuoteRequest)
