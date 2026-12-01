@@ -9,7 +9,7 @@ from content_pipeline.leads import record_lead
 from . import crm
 from .forms import ContactForm, QuoteRequestForm
 from .models import QuoteRequest
-from .quotes import US_STATES, active_plans, build_quote, pricing_payload
+from .quotes import US_STATES, active_plans, build_quote, included_rows, pricing_payload
 from honeypot.decorators import check_honeypot  # Add this import
 from decimal import Decimal
 import logging
@@ -461,6 +461,7 @@ def quote(request):
         'plans': plans,
         'addon_rows': [r for r in rows if r['line'].kind == 'addon'],
         'owner_rows': [r for r in rows if r['line'].kind == 'owner'],
+        'included_rows': included_rows(plans),
         'pricing': pricing_payload(plans),
         'initial': initial,
         'errors': errors,
@@ -494,8 +495,13 @@ def quote_sent(request, token):
                 if item.get('price_note'):
                     amount += f', {item["price_note"]}'
             lines.append((label, amount))
+    included_groups = []
+    if saved.plan_id:
+        included_groups = [group for group in saved.plan.included_groups.filter(active=True)
+                           if group.item_list()]
     return render(request, 'core/quote_sent.html', {
         'quote': saved,
+        'included_groups': included_groups,
         'first_name': saved.name.split()[0] if saved.name.split() else '',
         'monthly_text': _money(saved.monthly_estimate) if saved.monthly_estimate is not None else '',
         'annual_text': _money(saved.annual_estimate) if saved.annual_estimate is not None else '',

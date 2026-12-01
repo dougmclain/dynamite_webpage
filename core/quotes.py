@@ -24,7 +24,26 @@ US_STATES = [
 
 
 def active_plans():
-    return QuotePlan.objects.filter(active=True).prefetch_related("bands", "addons")
+    return QuotePlan.objects.filter(active=True).prefetch_related("bands", "addons", "included_groups")
+
+
+def included_rows(plans):
+    """The "Everything your association gets" groups for these plans, in order.
+
+    Each row carries the plans it applies to (``plan_list``, space-separated slugs) so the
+    quote page's script can show the ones for the chosen service.
+    """
+    rows = {}
+    for plan in plans:
+        for group in plan.included_groups.all():
+            if not group.active or not group.item_list():
+                continue
+            row = rows.setdefault(group.pk, {"group": group, "plans": []})
+            row["plans"].append(plan.slug)
+    ordered = sorted(rows.values(), key=lambda r: (r["group"].order, r["group"].pk))
+    for row in ordered:
+        row["plan_list"] = " ".join(row["plans"])
+    return ordered
 
 
 def pricing_payload(plans):

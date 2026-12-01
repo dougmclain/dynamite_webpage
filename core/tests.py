@@ -9,7 +9,7 @@ from django.test import TestCase, override_settings
 from django.urls import resolve, reverse
 
 from . import crm
-from .models import QuoteAddOn, QuotePlan, QuoteRequest
+from .models import QuoteAddOn, QuoteIncludedGroup, QuotePlan, QuoteRequest
 from .quotes import build_quote, pricing_payload
 from .views import CONTACT_SALT, QUOTE_SALT
 
@@ -445,3 +445,94 @@ class ContactFormTests(TestCase):
             response = self.client.post(reverse("core:contact"), self.valid_post())
         self.assertRedirects(response, reverse("core:contact"), fetch_redirect_response=False)
         self.assertEqual(len(mail.outbox), 1)
+
+
+# --- "Everything your association gets" and the printable confirmation page -----
+
+@override_settings(STORAGES=TEST_STORAGES, QUOTE_NOTIFY_EMAILS=["team@example.com"],
+                   TURNSTILE_SECRET_KEY="", TURNSTILE_SITE_KEY="",
+                   EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class IncludedListTests(TestCase):
+
+    def send(self, **changes):
+        data = {
+            "plan": "financial", "units": "35", "state": "WA", "community_type": "condo",
+            "management_now": "self", "name": "Pat Treasurer", "email": "pat@example.com",
+            "phone": "", "association_name": "Maple Court Condominium", "notes": "",
+            "website": "", "started": started_token(),
+        }
+        data.update(changes)
+        response = self.client.post(reverse("core:quote"), data)
+        self.assertEqual(response.status_code, 302)
+        return self.client.get(response.url)
+
+    def group_names(self, plan_slug):
+        plan = QuotePlan.objects.get(slug=plan_slug)
+        return [group.name for group in plan.included_groups.filter(active=True)]
+
+    def test_the_seeded_list_follows_the_service(self):
+        software = self.group_names("software")
+        financial = self.group_names("financial")
+        full = self.group_names("full")
+        self.assertNotIn("Your financial manager at Dynamite", software)
+        self.assertIn("Your financial manager at Dynamite", financial)
+        self.assertNotIn("Full management adds", financial)
+        self.assertIn("Full management adds", full)
+        for names in (software, financial, full):
+            for shared in ("Owner payments and portal", "Meetings, voting and governance",
+                           "Maintenance and vendors", "Notices and communication"):
+                self.assertIn(shared, names)
+
+    def test_confirmation_page_lists_everything_for_the_chosen_service(self):
+        page = self.send()
+        self.assertContains(page, "Everything your association gets")
+        self.assertContains(page, "With Financial management")
+        for text in ("Bank transfer (ACH) payments are free to owners", "Work orders with vendor bidding",
+                     "Meetings, agendas, minutes and motions", "Committee portal",
+                     "Notices and announcements to owners", "A named financial manager who joins your board calls"):
+            self.assertContains(page, text)
+        self.assertNotContains(page, "Full management adds")
+
+    def test_software_only_does_not_promise_a_financial_manager(self):
+        page = self.send(plan="software")
+        self.assertContains(page, "Work orders with vendor bidding")
+        self.assertNotContains(page, "A named financial manager")
+        self.assertNotContains(page, "Federal Form 1120-H tax return")
+
+    def test_a_custom_quote_still_shows_what_comes_with_the_service(self):
+        page = self.send(plan="full", units="60")
+        self.assertContains(page, "Custom quote")
+        self.assertContains(page, "Full management adds")
+        self.assertContains(page, "Owner questions and maintenance requests answered")
+
+    def test_the_list_is_edited_in_the_admin_not_in_code(self):
+        group = QuoteIncludedGroup.objects.get(name="Maintenance and vendors")
+        group.items += "\nPreventive maintenance schedule"
+        group.save()
+        QuoteIncludedGroup.objects.filter(name="When a unit sells").update(active=False)
+        page = self.send()
+        self.assertContains(page, "Preventive maintenance schedule")
+        self.assertNotContains(page, "When a unit sells")
+
+    def test_quote_page_tags_each_group_with_its_services(self):
+        response = self.client.get(reverse("core:quote"))
+        self.assertContains(response, "See everything your association gets")
+        rows = {row["group"].name: row["plan_list"] for row in response.context["included_rows"]}
+        self.assertEqual(rows["Your financial manager at Dynamite"], "financial full")
+        self.assertEqual(rows["Full management adds"], "full")
+        self.assertEqual(rows["Owner payments and portal"], "financial full software")
+        self.assertContains(response, 'data-plans="financial full software"')
+
+    def test_printing_leaves_the_site_menu_and_footer_off_the_page(self):
+        """The print rules live in quote.css, which both quote pages load."""
+        from django.contrib.staticfiles import finders
+        css = open(finders.find("css/quote.css"), encoding="utf-8").read()
+        print_rules = css[css.index("@media print"):]
+        self.assertIn("body > :not(main)", print_rules)
+        self.assertIn("display: none !important", print_rules)
+        page = self.send()
+        self.assertContains(page, "css/quote.css")
+        # The page's own content sits inside <main>; the footer does not.
+        html = page.content.decode()
+        self.assertLess(html.index("<main>"), html.index("Everything your association gets"))
+        self.assertLess(html.index("</main>"), html.index("Quick Links"))

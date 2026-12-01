@@ -52,6 +52,23 @@
                     </p>
                 </div>
 
+                {% if included_groups %}
+                <div class="quote-summary quote-summary-static quote-included mt-4">
+                    <h2 class="quote-summary-title">Everything your association gets</h2>
+                    <p class="quote-hint">With {{ quote.plan_name }}: the work we do and every tool in HOA Fiscal, the system your board and owners use.</p>
+                    <div class="quote-included-groups">
+                        {% for group in included_groups %}
+                        <div class="quote-included-group">
+                            <h3 class="quote-included-title">{{ group.name }}</h3>
+                            <ul>
+                                {% for item in group.item_list %}<li>{{ item }}</li>{% endfor %}
+                            </ul>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
                 <p class="text-center mt-4 d-print-none">
                     <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print this page for your board</button>
                 </p>

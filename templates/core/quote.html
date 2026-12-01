@@ -139,6 +139,29 @@
                         <p class="quote-hint mb-0" id="quoteNoAddons" hidden>No add-ons apply to this service.</p>
                     </div>
 
+                    {% if included_rows %}
+                    <div class="quote-card quote-included" id="quoteIncluded">
+                        <button class="quote-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#includedList"
+                                aria-expanded="false" aria-controls="includedList">
+                            <span>See everything your association gets</span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div class="collapse" id="includedList">
+                            <p class="quote-hint mt-3">The work we do and every tool in HOA Fiscal, the system your board and owners use. The list follows the service you chose above.</p>
+                            <div class="quote-included-groups">
+                                {% for row in included_rows %}
+                                <div class="quote-included-group" data-plans="{{ row.plan_list }}">
+                                    <h3 class="quote-included-title">{{ row.group.name }}</h3>
+                                    <ul>
+                                        {% for item in row.group.item_list %}<li>{{ item }}</li>{% endfor %}
+                                    </ul>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
                     {% if owner_rows %}
                     <div class="quote-card quote-owner-fees" id="quoteOwnerFees">
                         <button class="quote-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#ownerFeeList"
@@ -363,6 +386,18 @@
             });
         });
         document.getElementById('quoteNoAddons').hidden = visibleAddons > 0;
+
+        // "Everything your association gets": the groups for the chosen service
+        var includedBlock = document.getElementById('quoteIncluded');
+        if (includedBlock) {
+            var includedGroups = 0;
+            includedBlock.querySelectorAll('.quote-included-group[data-plans]').forEach(function (group) {
+                var applies = !!plan && group.getAttribute('data-plans').split(' ').indexOf(plan.slug) !== -1;
+                group.hidden = !applies;
+                if (applies) { includedGroups += 1; }
+            });
+            includedBlock.hidden = includedGroups === 0;
+        }
 
         var ownerBlock = document.getElementById('quoteOwnerFees');
         if (ownerBlock) {
