@@ -353,9 +353,14 @@
             if (spec.takesQuantity && qtyInput) {
                 quantity = Math.max(1, Math.min(parseInt(qtyInput.value, 10) || 1, spec.max));
             }
-            var cost = spec.base + spec.unit * quantity;
+            var billable = spec.takesQuantity ? Math.max(0, quantity - (spec.included || 0)) : 1;
+            var cost = spec.base + spec.unit * billable;
             addonsTotal += cost;
-            chosenAddons.push({ name: spec.name + (spec.takesQuantity ? ' x ' + quantity : ''), cost: cost });
+            chosenAddons.push({
+                name: spec.name + (spec.takesQuantity ? ' x ' + quantity : ''),
+                cost: cost,
+                included: cost === 0 && spec.included > 0
+            });
         });
         document.getElementById('quoteNoAddons').hidden = visibleAddons > 0;
 
@@ -391,7 +396,7 @@
             lines.textContent = '';
             addLine(lines, plan.name + ', ' + units + (units === 1 ? ' unit' : ' units'), money(band.price * 12) + ' a year');
             chosenAddons.forEach(function (addon) {
-                addLine(lines, addon.name, money(addon.cost) + ' a year');
+                addLine(lines, addon.name, addon.included ? 'Included' : money(addon.cost) + ' a year');
             });
             document.getElementById('quoteAnnual').textContent = money(band.price * 12 + addonsTotal);
             submit.textContent = 'Send me this quote';

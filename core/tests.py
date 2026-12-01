@@ -55,14 +55,33 @@ class QuotePricingTests(TestCase):
 
     def test_addons_are_added_to_the_year(self):
         post = {
-            "addon_extra-board-meetings": "on", "qty_extra-board-meetings": "2",   # 2 x $150
-            "addon_forms-1099": "on", "qty_forms-1099": "6",                       # $25 + 6 x $5
-            "addon_state-tax-return": "on",                                        # $100
+            "addon_member-meetings": "on", "qty_member-meetings": "2",   # 2 x $500
+            "addon_forms-1099": "on", "qty_forms-1099": "6",             # $25 + 6 x $5
+            "addon_state-tax-return": "on",                              # $100
         }
         result = build_quote(self.financial, 44, post)
-        self.assertEqual(result["addons_annual"], Decimal("455"))
-        self.assertEqual(result["annual"], Decimal("500") * 12 + Decimal("455"))
+        self.assertEqual(result["addons_annual"], Decimal("1155"))
+        self.assertEqual(result["annual"], Decimal("500") * 12 + Decimal("1155"))
         self.assertEqual(len(result["addons"]), 3)
+
+    def test_quarterly_board_meetings_are_included(self):
+        # One online board meeting per quarter is part of the monthly fee.
+        post = {"addon_board-meeting-attendance": "on", "qty_board-meeting-attendance": "4"}
+        result = build_quote(self.financial, 44, post)
+        self.assertEqual(result["addons_annual"], Decimal("0"))
+        self.assertEqual(result["annual"], Decimal("6000"))
+
+    def test_board_meetings_beyond_quarterly_are_150_each(self):
+        post = {"addon_board-meeting-attendance": "on", "qty_board-meeting-attendance": "12"}
+        result = build_quote(self.financial, 44, post)
+        self.assertEqual(result["addons_annual"], Decimal("1200"))      # 8 extra x $150
+        self.assertEqual(result["addons"][0]["quantity"], 12)
+        self.assertEqual(result["addons"][0]["included"], 4)
+
+    def test_board_meeting_quantity_defaults_to_the_included_four(self):
+        result = build_quote(self.full, 44, {"addon_board-meeting-attendance": "on"})
+        self.assertEqual(result["addons"][0]["quantity"], 4)
+        self.assertEqual(result["addons_annual"], Decimal("0"))
 
     def test_addons_from_another_plan_are_ignored(self):
         # The $175 federal return is an add-on for software only; it is included in financial.
@@ -82,7 +101,8 @@ class QuotePricingTests(TestCase):
 
     def test_page_payload_lists_only_selectable_addons(self):
         payload = pricing_payload(QuotePlan.objects.filter(active=True).prefetch_related("bands", "addons"))
-        self.assertIn("extra-board-meetings", payload["addons"])
+        self.assertIn("board-meeting-attendance", payload["addons"])
+        self.assertEqual(payload["addons"]["board-meeting-attendance"]["included"], 4)
         self.assertNotIn("resale-certificate", payload["addons"])
 
 
@@ -103,7 +123,7 @@ class QuotePageTests(TestCase):
             "association_name": "Maple Court Condominium", "notes": "",
             "website": "",                      # honeypot stays empty
             "started": started_token(),
-            "addon_extra-board-meetings": "on", "qty_extra-board-meetings": "2",
+            "addon_board-meeting-attendance": "on", "qty_board-meeting-attendance": "6",
         }
         data.update(changes)
         return data
@@ -115,6 +135,8 @@ class QuotePageTests(TestCase):
         self.assertContains(response, "Full remote management")
         self.assertContains(response, "quote-pricing")
         self.assertContains(response, "Resale certificate")
+        self.assertContains(response, "Board meeting attendance, online")
+        self.assertContains(response, "4 included, then $150 each")
 
     def test_links_can_prefill_the_form(self):
         response = self.client.get(reverse("core:quote"), {"units": "60", "plan": "software", "state": "OR"})

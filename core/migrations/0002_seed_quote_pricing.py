@@ -23,6 +23,7 @@ PLANS = [
             "Vendor bills recorded, approved by your board member, and paid",
             "General ledger and bank reconciliations",
             "Annual budget draft and federal Form 1120-H tax return",
+            "One board meeting per quarter attended online",
             "Board and owner access to HOA Fiscal, our accounting system and owner portal",
             "Onboarding included, with no setup fee",
         ]),
@@ -39,7 +40,7 @@ PLANS = [
             "Everything in Financial management",
             "Owner questions and maintenance requests answered",
             "Vendors and contracts coordinated within your approved budget",
-            "Four quarterly board meetings by video, with minutes drafted",
+            "Four quarterly board meetings attended online, with minutes drafted",
             "Electronic voting and association records",
             "Managed remotely, with no on-site visits",
         ]),
@@ -73,10 +74,11 @@ MANAGED = ["financial", "full"]
 FEE_LINES = [
     # Optional add-ons the association pays for
     {
-        "slug": "extra-board-meetings", "kind": "addon", "order": 1,
-        "name": "Extra board meetings by video",
-        "description": "Regular, special, or emergency meetings beyond one per quarter.",
+        "slug": "board-meeting-attendance", "kind": "addon", "order": 1,
+        "name": "Board meeting attendance, online",
+        "description": "We join your board meetings by video. One per quarter is included; tell us how many you hold a year.",
         "unit_price": "150", "quantity_label": "meetings a year", "max_quantity": 24,
+        "included_quantity": 4,
         "plans": MANAGED,
     },
     {
@@ -198,6 +200,7 @@ def seed(apps, schema_editor):
             unit_price=Decimal(spec.get("unit_price", "0")),
             quantity_label=spec.get("quantity_label", ""),
             max_quantity=spec.get("max_quantity", 24),
+            included_quantity=spec.get("included_quantity", 0),
             price_text=spec.get("price_text", ""),
             price_note=spec.get("price_note", ""),
             order=spec["order"],

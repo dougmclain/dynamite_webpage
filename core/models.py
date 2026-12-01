@@ -95,6 +95,10 @@ class QuoteAddOn(models.Model):
         help_text="e.g. 'meetings a year'. Leave empty for a simple yes/no add-on.",
     )
     max_quantity = models.PositiveSmallIntegerField(default=24)
+    included_quantity = models.PositiveSmallIntegerField(
+        default=0,
+        help_text="How many are already covered by the monthly fee. Only the ones beyond this are charged.",
+    )
     price_text = models.CharField(
         max_length=60, blank=True,
         help_text="Price as shown on the page, e.g. '$250 per sale'. Leave empty to build it from the prices above.",
@@ -121,9 +125,23 @@ class QuoteAddOn(models.Model):
     def takes_quantity(self):
         return bool(self.quantity_label)
 
+    def clamp_quantity(self, quantity):
+        if not self.takes_quantity:
+            return 1
+        try:
+            quantity = int(quantity or self.default_quantity)
+        except (TypeError, ValueError):
+            quantity = self.default_quantity
+        return max(1, min(quantity, self.max_quantity))
+
+    @property
+    def default_quantity(self):
+        return self.included_quantity or 1
+
     def annual_cost(self, quantity=1):
-        quantity = max(1, min(int(quantity or 1), self.max_quantity)) if self.takes_quantity else 1
-        return self.base_price + self.unit_price * quantity
+        """Yearly cost for this many; the first `included_quantity` are free."""
+        billable = max(0, self.clamp_quantity(quantity) - self.included_quantity) if self.takes_quantity else 1
+        return self.base_price + self.unit_price * billable
 
     @property
     def display_price(self):
@@ -134,6 +152,8 @@ class QuoteAddOn(models.Model):
         def money(value):
             return f"${value:,.0f}" if value == value.to_integral_value() else f"${value:,.2f}"
 
+        if self.takes_quantity and self.included_quantity:
+            return f"{self.included_quantity} included, then {money(self.unit_price)} each"
         if self.takes_quantity:
             if self.base_price and self.unit_price:
                 return f"{money(self.base_price)} + {money(self.unit_price)} each"

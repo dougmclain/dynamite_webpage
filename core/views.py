@@ -336,7 +336,8 @@ def _notify_quote_request(request, quote):
         lines.append('Add-ons:')
         for item in quote.addons:
             count = f' x {item["quantity"]}' if item.get('quantity') else ''
-            lines.append(f'  - {item["name"]}{count}: ${item["annual"]} a year')
+            covered = f' ({item["included"]} included)' if item.get('included') else ''
+            lines.append(f'  - {item["name"]}{count}{covered}: ${item["annual"]} a year')
     lines += [
         '',
         f'Name:   {quote.name}',
@@ -437,7 +438,7 @@ def quote(request):
     for row in rows:
         row['plan_list'] = ' '.join(row['plans'])
         row['checked'] = row['line'].slug in chosen
-        row['quantity'] = chosen.get(row['line'].slug) or 1
+        row['quantity'] = chosen.get(row['line'].slug) or row['line'].default_quantity
 
     return render(request, 'core/quote.html', {
         'plans': plans,
@@ -469,9 +470,12 @@ def quote_sent(request, token):
         ))
         for item in saved.addons:
             label = item['name'] + (f' x {item["quantity"]}' if item.get('quantity') else '')
-            amount = f'{_money(Decimal(item["annual"]))} a year'
-            if item.get('price_note'):
-                amount += f', {item["price_note"]}'
+            if Decimal(item['annual']) == 0 and item.get('included'):
+                amount = 'Included'
+            else:
+                amount = f'{_money(Decimal(item["annual"]))} a year'
+                if item.get('price_note'):
+                    amount += f', {item["price_note"]}'
             lines.append((label, amount))
     return render(request, 'core/quote_sent.html', {
         'quote': saved,

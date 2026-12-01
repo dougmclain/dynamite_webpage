@@ -40,6 +40,7 @@ def pricing_payload(plans):
                 "unit": float(addon.unit_price),
                 "takesQuantity": addon.takes_quantity,
                 "max": addon.max_quantity,
+                "included": addon.included_quantity,
             })
         payload_plans.append({
             "slug": plan.slug,
@@ -72,13 +73,7 @@ def build_quote(plan, units, post):
     for addon in plan.addons.all():
         if not addon.selectable or not post.get(f"addon_{addon.slug}"):
             continue
-        quantity = 1
-        if addon.takes_quantity:
-            try:
-                quantity = int(post.get(f"qty_{addon.slug}") or 1)
-            except (TypeError, ValueError):
-                quantity = 1
-            quantity = max(1, min(quantity, addon.max_quantity))
+        quantity = addon.clamp_quantity(post.get(f"qty_{addon.slug}"))
         cost = addon.annual_cost(quantity)
         addons_annual += cost
         chosen.append({
@@ -86,6 +81,7 @@ def build_quote(plan, units, post):
             "name": addon.name,
             "quantity": quantity if addon.takes_quantity else None,
             "quantity_label": addon.quantity_label,
+            "included": addon.included_quantity,
             "annual": str(cost),
             "price_note": addon.price_note,
         })
