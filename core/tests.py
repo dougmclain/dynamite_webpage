@@ -1,12 +1,17 @@
 from decimal import Decimal
+from io import StringIO
+from unittest import mock
 
 from django.core import mail, signing
+from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from . import crm
 from .models import QuoteAddOn, QuotePlan, QuoteRequest
 from .quotes import build_quote, pricing_payload
-from .views import QUOTE_SALT
+from .views import CONTACT_SALT, QUOTE_SALT
 
 # Plain static storage so pages render in tests without running collectstatic first.
 TEST_STORAGES = {
@@ -219,3 +224,210 @@ class QuotePageTests(TestCase):
     def test_quote_page_is_in_the_sitemap(self):
         response = self.client.get("/sitemap.xml")
         self.assertContains(response, "/quote/")
+
+
+# --- Leads pipeline in HOA Fiscal (core/crm.py) ------------------------------
+
+LEADS_ON = override_settings(
+    LEADS_API_URL="https://hoafiscal.example/api/leads/v1/intake/",
+    LEADS_API_KEY="hfl_test-key",
+)
+
+
+class FakeResponse:
+    def __init__(self, status_code=201, text='{"created": true}'):
+        self.status_code = status_code
+        self.text = text
+
+
+def contact_token(seconds_ago=60):
+    import time
+    return signing.dumps(time.time() - seconds_ago, salt=CONTACT_SALT)
+
+
+@override_settings(STORAGES=TEST_STORAGES, QUOTE_NOTIFY_EMAILS=["team@example.com"],
+                   TURNSTILE_SECRET_KEY="", TURNSTILE_SITE_KEY="")
+class QuoteToCrmTests(TestCase):
+
+    def valid_post(self, **changes):
+        data = {
+            "plan": "financial", "units": "44", "state": "WA",
+            "community_type": "condo", "management_now": "self",
+            "name": "Pat Treasurer", "email": "pat@example.com", "phone": "360-555-0100",
+            "association_name": "Maple Court Condominium", "notes": "Treasurer is stepping down.",
+            "website": "", "started": started_token(),
+            "addon_board-meeting-attendance": "on", "qty_board-meeting-attendance": "6",
+            "lead_landing": "https://dynamitemanagement.com/hoa-management-company/?utm_source=google&utm_medium=cpc",
+            "lead_referrer": "https://www.google.com/",
+        }
+        data.update(changes)
+        return data
+
+    @mock.patch("core.crm.requests.post")
+    def test_nothing_is_sent_until_the_connection_is_set_up(self, post):
+        response = self.client.post(reverse("core:quote"), self.valid_post())
+        self.assertEqual(response.status_code, 302)
+        post.assert_not_called()
+        self.assertIsNone(QuoteRequest.objects.get().crm_sent_at)
+
+    @LEADS_ON
+    @mock.patch("core.crm.requests.post", return_value=FakeResponse())
+    def test_a_quote_request_is_filed_in_hoa_fiscal(self, post):
+        response = self.client.post(reverse("core:quote"), self.valid_post())
+        self.assertEqual(response.status_code, 302)
+        saved = QuoteRequest.objects.get()
+        self.assertIsNotNone(saved.crm_sent_at)
+
+        post.assert_called_once()
+        args, kwargs = post.call_args
+        self.assertEqual(args[0], "https://hoafiscal.example/api/leads/v1/intake/")
+        self.assertEqual(kwargs["headers"], {"Authorization": "Bearer hfl_test-key"})
+        self.assertEqual(kwargs["timeout"], crm.TIMEOUT)
+        sent = kwargs["json"]
+        self.assertEqual(sent["external_id"], f"quote:{saved.pk}")
+        self.assertEqual(sent["source"], "quote")
+        self.assertEqual(sent["association_name"], "Maple Court Condominium")
+        self.assertEqual((sent["units"], sent["state"]), (44, "WA"))
+        self.assertEqual(sent["community_type"], saved.get_community_type_display())
+        self.assertEqual(sent["current_management"], saved.get_management_now_display())
+        self.assertEqual((sent["contact_name"], sent["contact_email"], sent["contact_phone"]),
+                         ("Pat Treasurer", "pat@example.com", "360-555-0100"))
+        self.assertEqual(sent["service"], saved.plan_name)
+        self.assertEqual((sent["monthly_estimate"], sent["annual_estimate"]), ("500.00", "6300.00"))
+        self.assertFalse(sent["is_custom_quote"])
+        self.assertEqual(sent["quote_reference"], saved.reference)
+        self.assertEqual(sent["quote_lines"], [
+            {"name": "Board meeting attendance, online", "quantity": 6, "annual": "300.00",
+             "note": "4 included"},
+        ])
+        self.assertEqual(sent["message"], "Treasurer is stepping down.")
+        self.assertEqual(sent["channel"], "paid")
+        self.assertEqual(sent["landing_page"], "/hoa-management-company/?utm_source=google&utm_medium=cpc")
+        self.assertEqual((sent["utm_source"], sent["utm_medium"]), ("google", "cpc"))
+        self.assertEqual(sent["referrer"], "https://www.google.com/")
+
+    @LEADS_ON
+    @mock.patch("core.crm.requests.post", return_value=FakeResponse())
+    def test_a_custom_quote_is_sent_without_a_price(self, post):
+        self.client.post(reverse("core:quote"), self.valid_post(units="310"))
+        sent = post.call_args.kwargs["json"]
+        self.assertTrue(sent["is_custom_quote"])
+        self.assertIsNone(sent["monthly_estimate"])
+        self.assertIsNone(sent["annual_estimate"])
+
+    @LEADS_ON
+    def test_hoa_fiscal_being_down_never_breaks_the_quote_page(self):
+        import requests
+        for failure in (mock.patch("core.crm.requests.post", side_effect=requests.ConnectionError("down")),
+                        mock.patch("core.crm.requests.post", return_value=FakeResponse(500, "oops")),
+                        mock.patch("core.crm.requests.post", return_value=FakeResponse(401, "bad key"))):
+            QuoteRequest.objects.all().delete()
+            mail.outbox.clear()
+            with failure, self.assertLogs("core.crm", level="ERROR"):
+                response = self.client.post(reverse("core:quote"), self.valid_post())
+            self.assertEqual(response.status_code, 302)
+            self.assertEqual(len(mail.outbox), 1)                       # the team was still emailed
+            self.assertIsNone(QuoteRequest.objects.get().crm_sent_at)   # and it can be sent again
+
+    @LEADS_ON
+    def test_the_key_is_never_logged(self):
+        with mock.patch("core.crm.requests.post", return_value=FakeResponse(401, "bad key")), \
+                self.assertLogs("core.crm", level="ERROR") as logs:
+            self.client.post(reverse("core:quote"), self.valid_post())
+        self.assertNotIn("hfl_test-key", "\n".join(logs.output))
+
+    @LEADS_ON
+    def test_command_sends_what_did_not_get_through(self):
+        with mock.patch("core.crm.requests.post", return_value=FakeResponse(500)), \
+                self.assertLogs("core.crm", level="ERROR"):
+            self.client.post(reverse("core:quote"), self.valid_post())
+            self.client.post(reverse("core:quote"), self.valid_post(association_name="Second HOA"))
+        with mock.patch("core.crm.requests.post", return_value=FakeResponse(200)) as post:
+            out = StringIO()
+            call_command("send_leads_to_crm", stdout=out)
+        self.assertEqual(post.call_count, 2)
+        self.assertIn("2 sent, 0 failed", out.getvalue())
+        self.assertFalse(QuoteRequest.objects.filter(crm_sent_at__isnull=True).exists())
+        # Nothing left to send; --all sends everything again.
+        with mock.patch("core.crm.requests.post", return_value=FakeResponse(200)) as post:
+            call_command("send_leads_to_crm", stdout=StringIO())
+            self.assertEqual(post.call_count, 0)
+            call_command("send_leads_to_crm", "--all", stdout=StringIO())
+            self.assertEqual(post.call_count, 2)
+
+    def test_command_says_so_when_the_connection_is_not_set_up(self):
+        with self.assertRaises(CommandError):
+            call_command("send_leads_to_crm", stdout=StringIO())
+
+    @LEADS_ON
+    def test_command_fails_loudly_when_a_request_does_not_get_through(self):
+        with mock.patch("core.crm.requests.post", return_value=FakeResponse()):
+            self.client.post(reverse("core:quote"), self.valid_post())
+        QuoteRequest.objects.update(crm_sent_at=None)
+        with mock.patch("core.crm.requests.post", return_value=FakeResponse(500)), \
+                self.assertLogs("core.crm", level="ERROR"), self.assertRaises(CommandError):
+            call_command("send_leads_to_crm", stdout=StringIO(), stderr=StringIO())
+
+
+@override_settings(STORAGES=TEST_STORAGES, TURNSTILE_SECRET_KEY="", TURNSTILE_SITE_KEY="",
+                   EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+class ContactFormTests(TestCase):
+
+    def valid_post(self, **changes):
+        data = {
+            "first_name": "Robin", "last_name": "Vale", "email": "robin@example.com",
+            "phone": "503-555-0111", "comments": "Do you handle Oregon associations?",
+            "website": "", "started": contact_token(),
+            "lead_landing": "https://dynamitemanagement.com/", "lead_referrer": "https://chatgpt.com/",
+        }
+        data.update(changes)
+        return data
+
+    def test_page_carries_a_signed_start_time(self):
+        response = self.client.get(reverse("core:contact"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="started"')
+        started = signing.loads(response.context["started"], salt=CONTACT_SALT)
+        self.assertIsInstance(started, float)
+
+    def test_a_message_is_emailed(self):
+        response = self.client.post(reverse("core:contact"), self.valid_post())
+        self.assertRedirects(response, reverse("core:contact"), fetch_redirect_response=False)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Robin Vale", mail.outbox[0].subject)
+
+    def test_a_message_sent_within_seconds_or_without_a_start_time_is_rejected(self):
+        for started in (contact_token(seconds_ago=0), "", "forged", started_token()):   # last: the quote form's token
+            response = self.client.post(reverse("core:contact"), self.valid_post(started=started))
+            self.assertEqual(response.status_code, 200, started)
+        self.assertEqual(len(mail.outbox), 0)
+
+    @LEADS_ON
+    @mock.patch("core.crm.requests.post", return_value=FakeResponse())
+    def test_a_message_is_filed_in_hoa_fiscal(self, post):
+        self.client.post(reverse("core:contact"), self.valid_post())
+        post.assert_called_once()
+        sent = post.call_args.kwargs["json"]
+        self.assertEqual(sent["source"], "contact")
+        self.assertEqual((sent["contact_name"], sent["contact_email"], sent["contact_phone"]),
+                         ("Robin Vale", "robin@example.com", "503-555-0111"))
+        self.assertEqual(sent["message"], "Do you handle Oregon associations?")
+        self.assertEqual(sent["channel"], "ai")
+        self.assertNotIn("external_id", sent)
+
+    @LEADS_ON
+    @mock.patch("core.crm.requests.post")
+    def test_a_rejected_message_is_not_filed(self, post):
+        self.client.post(reverse("core:contact"), self.valid_post(started=""))
+        self.client.post(reverse("core:contact"), self.valid_post(website="spam"))
+        self.client.post(reverse("core:contact"), self.valid_post(email="not an email"))
+        post.assert_not_called()
+
+    @LEADS_ON
+    def test_hoa_fiscal_being_down_never_breaks_the_contact_form(self):
+        import requests
+        with mock.patch("core.crm.requests.post", side_effect=requests.Timeout("slow")), \
+                self.assertLogs("core.crm", level="ERROR"):
+            response = self.client.post(reverse("core:contact"), self.valid_post())
+        self.assertRedirects(response, reverse("core:contact"), fetch_redirect_response=False)
+        self.assertEqual(len(mail.outbox), 1)

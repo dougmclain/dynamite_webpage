@@ -74,6 +74,7 @@
                     <form method="post" action="{% url 'core:contact' %}" id="contactForm">
                         {% csrf_token %}
                         {% render_honeypot_field %}
+                        <input type="hidden" name="started" value="{{ started }}">
                         
                         <div class="row">
                             <!-- First Name -->

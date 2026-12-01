@@ -235,6 +235,12 @@ QUOTE_NOTIFY_EMAILS = [
     if address.strip()
 ]
 
+# Leads pipeline in HOA Fiscal (core/crm.py). Quote requests and contact-form messages are
+# posted to LEADS_API_URL with LEADS_API_KEY; with either one unset nothing is sent.
+# The key comes from Company > Leads > Website connections in HOA Fiscal.
+LEADS_API_URL = os.environ.get('LEADS_API_URL', '').strip()
+LEADS_API_KEY = os.environ.get('LEADS_API_KEY', '').strip()
+
 # For development, if DEBUG is True, use console backend to see emails in the console
 if DEBUG:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

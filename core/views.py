@@ -6,6 +6,7 @@ from django.core.mail import EmailMessage, get_connection, send_mail
 from django.conf import settings
 from django.urls import reverse
 from content_pipeline.leads import record_lead
+from . import crm
 from .forms import ContactForm, QuoteRequestForm
 from .models import QuoteRequest
 from .quotes import US_STATES, active_plans, build_quote, pricing_payload
@@ -212,6 +213,23 @@ def privacy_policy(request):
 def terms_of_service(request):
     return render(request, 'core/terms_of_service.html')
 
+CONTACT_SALT = 'core.contact'
+FORM_MIN_SECONDS = 3             # a person cannot fill a form faster than this
+
+
+def _form_sent_too_fast(request, salt):
+    """True when a form came back without a valid start time, or within seconds of loading.
+
+    Each form page carries a signed timestamp in a hidden ``started`` field. A script that
+    posts without loading the page, or the instant it loads, fails this check.
+    """
+    try:
+        started = signing.loads(request.POST.get('started', ''), salt=salt)
+        return time.time() - float(started) < FORM_MIN_SECONDS
+    except (signing.BadSignature, TypeError, ValueError):
+        return True
+
+
 @check_honeypot
 def contact(request):
     """
@@ -220,7 +238,9 @@ def contact(request):
     if request.method == 'POST':
         form = ContactForm(request.POST)
         
-        if not turnstile_passed(request):
+        if _form_sent_too_fast(request, CONTACT_SALT):
+            messages.error(request, "That went through faster than we expected. Please check your message and send it again.")
+        elif not turnstile_passed(request):
             messages.error(request, "We couldn't confirm you're not a robot. Please try submitting the form again.")
         elif form.is_valid():
             try:
@@ -258,6 +278,7 @@ def contact(request):
                 )
                 
                 record_lead(request, "contact")
+                crm.send_contact(first_name, last_name, email, phone, comments, request)
                 messages.success(request, "Thank you for contacting us! Your message has been sent successfully.")
                 return redirect('core:contact')
                 
@@ -276,6 +297,7 @@ def contact(request):
     return render(request, 'core/contact.html', {
         'form': form,
         'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+        'started': signing.dumps(time.time(), salt=CONTACT_SALT),
     })
 
 
@@ -289,17 +311,11 @@ def contact(request):
 # ---------------------------------------------------------------------------
 
 QUOTE_SALT = 'core.quote'
-QUOTE_MIN_SECONDS = 3            # a person cannot fill the form faster than this
 QUOTE_LINK_MAX_AGE = 60 * 60 * 24 * 60   # confirmation links work for 60 days
 
 
 def _quote_sent_too_fast(request):
-    """True when the form came back without a valid start time, or within seconds of loading."""
-    try:
-        started = signing.loads(request.POST.get('started', ''), salt=QUOTE_SALT)
-        return time.time() - float(started) < QUOTE_MIN_SECONDS
-    except (signing.BadSignature, TypeError, ValueError):
-        return True
+    return _form_sent_too_fast(request, QUOTE_SALT)
 
 
 def _one_line(value):
@@ -409,6 +425,7 @@ def quote(request):
             )
             _notify_quote_request(request, saved)
             record_lead(request, 'quote')
+            crm.send_quote(saved, request)
             return redirect('core:quote_sent', token=signing.dumps(saved.pk, salt=QUOTE_SALT))
         else:
             for field_errors in form.errors.values():

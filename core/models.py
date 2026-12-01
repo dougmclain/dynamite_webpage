@@ -208,6 +208,10 @@ class QuoteRequest(models.Model):
     notes = models.TextField(blank=True)
 
     staff_notes = models.TextField(blank=True, help_text="Internal. Never shown to the board.")
+    crm_sent_at = models.DateTimeField(
+        "Sent to HOA Fiscal", null=True, blank=True, editable=False,
+        help_text="When this request was filed in the Leads pipeline in HOA Fiscal. Empty: not sent yet.",
+    )
 
     class Meta:
         ordering = ["-created"]
