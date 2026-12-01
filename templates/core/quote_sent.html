@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Your Quote Request | Dynamite Management{% endblock %}
+{% block extra_css %}<link href="{% static 'css/quote.css' %}" rel="stylesheet">{% endblock %}
+
+{% block content %}
+<div class="location-header py-3">
+    <div class="container-fluid px-4">
+        <h1 class="location-main-title">Thank you{% if first_name %}, {{ first_name }}{% endif %}</h1>
+        <p class="quote-lead mb-0">We have your request for {{ quote.association_name }}. Reference {{ quote.reference }}.</p>
+    </div>
+</div>
+
+<section class="quote-section py-4 py-lg-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="quote-summary quote-summary-static">
+                    <p class="quote-summary-label">Your estimate</p>
+
+                    {% if quote.is_custom %}
+                    <p class="quote-price quote-price-custom">Custom quote</p>
+                    <p class="quote-custom-note">
+                        {{ quote.plan_name }} for {{ quote.units }} unit{{ quote.units|pluralize }} is priced for your community.
+                        We will send your price within one business day, usually the same day.
+                    </p>
+                    {% else %}
+                    <p class="quote-price">{{ monthly_text }}<span class="quote-price-unit"> a month</span></p>
+                    <ul class="quote-lines list-unstyled">
+                        {% for label, amount in lines %}
+                        <li><span>{{ label }}</span><span>{{ amount }}</span></li>
+                        {% endfor %}
+                    </ul>
+                    <p class="quote-total">Estimated yearly total <strong>{{ annual_text }}</strong></p>
+                    {% endif %}
+
+                    <p class="quote-fineprint">{% if quote.is_custom %}Your written proposal lists every fee. No setup fee.{% else %}An estimate from what you entered. We confirm your fee in a written proposal after reviewing your budget. No setup fee.{% endif %}</p>
+
+                    <hr>
+
+                    <h2 class="quote-summary-title">What happens next</h2>
+                    <ol class="quote-next">
+                        <li>We call or email you within one business day, usually the same day.</li>
+                        <li>You send us your current budget and latest financial statements.</li>
+                        <li>We send a written proposal with the full fee schedule for your board to review.</li>
+                    </ol>
+                    <p class="mb-0">
+                        Questions before then? Call
+                        <a href="tel:8885750563" onclick="return gtag_report_conversion('tel:8885750563');">(888) 575-0563</a>
+                        or email <a href="mailto:info@hoafiscal.com">info@hoafiscal.com</a>.
+                    </p>
+                </div>
+
+                <p class="text-center mt-4 d-print-none">
+                    <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print this page for your board</button>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Count the request as a lead in Google Analytics.
+    if (typeof gtag === 'function') {
+        gtag('event', 'generate_lead', {
+            'form': 'quote',
+            'currency': 'USD',
+            'value': {{ quote.annual_estimate|default:0|floatformat:"0" }}
+        });
+    }
+</script>
+{% endblock %}

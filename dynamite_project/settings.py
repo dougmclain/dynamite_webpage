@@ -227,6 +227,14 @@ EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'info@hoafiscal.com')
 
+# Who gets an email when a board sends the instant quote form (/quote/).
+# Comma-separated; set QUOTE_NOTIFY_EMAILS in the Render environment to add people.
+QUOTE_NOTIFY_EMAILS = [
+    address.strip()
+    for address in os.environ.get('QUOTE_NOTIFY_EMAILS', 'info@hoafiscal.com').split(',')
+    if address.strip()
+]
+
 # For development, if DEBUG is True, use console backend to see emails in the console
 if DEBUG:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'

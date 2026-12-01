@@ -1,0 +1,450 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load honeypot %}
+
+{% block title %}HOA Management Cost: Instant Quote | Dynamite Management{% endblock %}
+{% block meta_description %}See what HOA and condo financial management costs for your association. Enter your number of units, choose a service, and get a monthly price in seconds. No setup fee.{% endblock %}
+{% block og_title %}HOA Management Cost: Instant Quote{% endblock %}
+{% block og_description %}Enter your number of units, choose a service, and see a monthly price for HOA or condo financial management in seconds. No setup fee.{% endblock %}
+{% block twitter_title %}HOA Management Cost: Instant Quote{% endblock %}
+{% block twitter_description %}See a monthly price for HOA or condo financial management in seconds. No setup fee.{% endblock %}
+{% block extra_css %}<link href="{% static 'css/quote.css' %}" rel="stylesheet">{% endblock %}
+
+{% block content %}
+<div class="location-header py-3">
+    <div class="container-fluid px-4">
+        <h1 class="location-main-title">Instant Quote</h1>
+        <p class="quote-lead mb-0">Tell us your size and what you need. Your price appears as you choose.</p>
+    </div>
+</div>
+
+<section class="quote-section py-4 py-lg-5">
+    <div class="container">
+
+        <ul class="quote-trust list-unstyled">
+            <li><i class="fas fa-user-tie" aria-hidden="true"></i> Led by a CPA and former HOA auditor</li>
+            <li><i class="fas fa-landmark" aria-hidden="true"></i> Your money stays in your association's name</li>
+            <li><i class="fas fa-tag" aria-hidden="true"></i> No setup fee</li>
+        </ul>
+
+        {% if errors %}
+        <div class="alert alert-danger" role="alert" id="quoteErrors">
+            <strong>Please fix the following and send again:</strong>
+            <ul class="mb-0 mt-1">
+                {% for error in errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'core:quote' %}" id="quoteForm" novalidate>
+            {% csrf_token %}
+            {% render_honeypot_field %}
+            <input type="hidden" name="started" value="{{ started }}">
+
+            <div class="row g-4">
+                <!-- Choices -->
+                <div class="col-lg-7">
+
+                    <div class="quote-card">
+                        <h2 class="quote-step"><span class="quote-step-number">1</span> Your association</h2>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label for="q-units" class="form-label">Number of units or homes *</label>
+                                <input type="number" inputmode="numeric" min="1" max="20000" class="form-control form-control-lg"
+                                       id="q-units" name="units" value="{{ initial.units }}" placeholder="e.g. 48" required>
+                                <div class="invalid-feedback">Enter the number of units or homes.</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="q-state" class="form-label">State *</label>
+                                <select class="form-select form-select-lg" id="q-state" name="state" required>
+                                    <option value="">Select a state</option>
+                                    {% for code, label in states %}
+                                    <option value="{{ code }}"{% if initial.state == code %} selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="invalid-feedback">Select your state.</div>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="q-community" class="form-label">Type of community</label>
+                                <select class="form-select" id="q-community" name="community_type">
+                                    <option value="">Choose one (optional)</option>
+                                    {% for value, label in community_choices %}
+                                    <option value="{{ value }}"{% if initial.community_type == value %} selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="q-management" class="form-label">How you are managed today</label>
+                                <select class="form-select" id="q-management" name="management_now">
+                                    <option value="">Choose one (optional)</option>
+                                    {% for value, label in management_choices %}
+                                    <option value="{{ value }}"{% if initial.management_now == value %} selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quote-card">
+                        <h2 class="quote-step"><span class="quote-step-number">2</span> Choose your service</h2>
+                        <div class="quote-plans" role="radiogroup" aria-label="Service level">
+                            {% for plan in plans %}
+                            <div class="quote-plan">
+                                <input type="radio" class="quote-plan-input" name="plan" id="plan-{{ plan.slug }}"
+                                       value="{{ plan.slug }}"{% if initial.plan == plan.slug %} checked{% endif %}>
+                                <label class="quote-plan-label" for="plan-{{ plan.slug }}">
+                                    <span class="quote-plan-name">{{ plan.name }}</span>
+                                    <span class="quote-plan-price" data-plan-price="{{ plan.slug }}"></span>
+                                    <span class="quote-plan-tagline">{{ plan.tagline }}</span>
+                                </label>
+                                <div class="quote-plan-details">
+                                    <p class="quote-plan-details-title">Included in the monthly fee</p>
+                                    <ul>
+                                        {% for item in plan.included_items %}<li>{{ item }}</li>{% endfor %}
+                                    </ul>
+                                    {% if plan.link_url %}
+                                    <a href="{{ plan.link_url }}" target="_blank" rel="noopener">{{ plan.link_label|default:"Learn more" }}</a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="quote-card" id="quoteAddons">
+                        <h2 class="quote-step"><span class="quote-step-number">3</span> Add what you need</h2>
+                        <p class="quote-hint">Optional. Each one is billed only if you use it.</p>
+                        {% for row in addon_rows %}
+                        <div class="quote-addon" data-addon="{{ row.line.slug }}" data-plans="{{ row.plan_list }}">
+                            <div class="form-check">
+                                <input class="form-check-input quote-addon-check" type="checkbox"
+                                       name="addon_{{ row.line.slug }}" id="addon-{{ row.line.slug }}"{% if row.checked %} checked{% endif %}>
+                                <label class="form-check-label" for="addon-{{ row.line.slug }}">
+                                    <span class="quote-addon-name">{{ row.line.name }}</span>
+                                    <span class="quote-addon-price">{{ row.line.display_price }}{% if row.line.price_note %}, {{ row.line.price_note }}{% endif %}</span>
+                                    {% if row.line.description %}<span class="quote-addon-desc">{{ row.line.description }}</span>{% endif %}
+                                </label>
+                            </div>
+                            {% if row.line.takes_quantity %}
+                            <div class="quote-addon-qty">
+                                <label for="qty-{{ row.line.slug }}" class="visually-hidden">How many {{ row.line.quantity_label }}</label>
+                                <input type="number" inputmode="numeric" min="1" max="{{ row.line.max_quantity }}"
+                                       class="form-control form-control-sm quote-addon-qty-input"
+                                       name="qty_{{ row.line.slug }}" id="qty-{{ row.line.slug }}" value="{{ row.quantity }}">
+                                <span>{{ row.line.quantity_label }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                        <p class="quote-hint mb-0" id="quoteNoAddons" hidden>No add-ons apply to this service.</p>
+                    </div>
+
+                    {% if owner_rows %}
+                    <div class="quote-card quote-owner-fees" id="quoteOwnerFees">
+                        <button class="quote-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#ownerFeeList"
+                                aria-expanded="false" aria-controls="ownerFeeList">
+                            <span>Fees paid by individual owners, not your association</span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div class="collapse" id="ownerFeeList">
+                            <p class="quote-hint mt-3">Costs follow the owner or event that creates the work. None of these are in your quote.</p>
+                            <table class="table table-sm quote-fee-table mb-0">
+                                <tbody>
+                                    {% for row in owner_rows %}
+                                    <tr data-plans="{{ row.plan_list }}">
+                                        <td>
+                                            <span class="quote-addon-name">{{ row.line.name }}</span>
+                                            {% if row.line.description %}<span class="quote-addon-desc">{{ row.line.description }}</span>{% endif %}
+                                        </td>
+                                        <td class="text-end text-nowrap">{{ row.line.display_price }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Estimate and contact details -->
+                <div class="col-lg-5">
+                    <div class="quote-summary" id="quoteSummary">
+                        <p class="quote-summary-label">Your estimate</p>
+
+                        <div id="quoteEmpty">
+                            <p class="quote-summary-empty">Enter your number of units to see your price.</p>
+                        </div>
+
+                        <div id="quotePriced" hidden aria-live="polite">
+                            <p class="quote-price"><span id="quoteMonthly"></span><span class="quote-price-unit"> a month</span></p>
+                            <ul class="quote-lines list-unstyled" id="quoteLines"></ul>
+                            <p class="quote-total">Estimated yearly total <strong id="quoteAnnual"></strong></p>
+                        </div>
+
+                        <div id="quoteCustom" hidden aria-live="polite">
+                            <p class="quote-price quote-price-custom">Custom quote</p>
+                            <p class="quote-custom-note" id="quoteCustomNote"></p>
+                        </div>
+
+                        <noscript><p class="quote-summary-empty">Send the form and we will reply with your price.</p></noscript>
+
+                        <p class="quote-fineprint" id="quoteFineprint">An estimate from what you entered. We confirm your fee in a written proposal after reviewing your budget. No setup fee.</p>
+
+                        <hr>
+
+                        <h2 class="quote-summary-title" id="quoteContactTitle">Get this quote in writing</h2>
+                        <div class="mb-3">
+                            <label for="q-name" class="form-label">Your name *</label>
+                            <input type="text" class="form-control" id="q-name" name="name" value="{{ initial.name }}" autocomplete="name" required>
+                            <div class="invalid-feedback">Enter your name.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="q-association" class="form-label">Association name *</label>
+                            <input type="text" class="form-control" id="q-association" name="association_name" value="{{ initial.association_name }}" autocomplete="organization" required>
+                            <div class="invalid-feedback">Enter your association's name.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="q-email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="q-email" name="email" value="{{ initial.email }}" autocomplete="email" required>
+                            <div class="invalid-feedback">Enter a valid email address.</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="q-phone" class="form-label">Phone <span class="quote-optional">(so we can call you back)</span></label>
+                            <input type="tel" class="form-control" id="q-phone" name="phone" value="{{ initial.phone }}" autocomplete="tel">
+                        </div>
+                        <div class="mb-3">
+                            <label for="q-notes" class="form-label">Anything we should know? <span class="quote-optional">(optional)</span></label>
+                            <textarea class="form-control" id="q-notes" name="notes" rows="2" maxlength="3000">{{ initial.notes }}</textarea>
+                        </div>
+
+                        {% if turnstile_site_key %}
+                        <div class="mb-3">
+                            <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="light"></div>
+                        </div>
+                        {% endif %}
+
+                        <button type="submit" class="btn quote-submit w-100" id="quoteSubmit">Send me this quote</button>
+                        <p class="quote-fineprint mt-3 mb-0">
+                            Prefer to talk? Call
+                            <a href="tel:8885750563" onclick="return gtag_report_conversion('tel:8885750563');">(888) 575-0563</a>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Phone only: running price pinned to the bottom until the estimate is on screen -->
+<div class="quote-bar d-lg-none" id="quoteBar" hidden>
+    <div>
+        <span class="quote-bar-label">Your estimate</span>
+        <span class="quote-bar-price" id="quoteBarPrice"></span>
+    </div>
+    <a href="#quoteSummary" class="btn quote-submit">See details</a>
+</div>
+
+{{ pricing|json_script:"quote-pricing" }}
+{% endblock %}
+
+{% block extra_js %}
+{% if turnstile_site_key %}
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% endif %}
+<script>
+(function () {
+    'use strict';
+
+    var data = JSON.parse(document.getElementById('quote-pricing').textContent);
+    var form = document.getElementById('quoteForm');
+    var unitsInput = document.getElementById('q-units');
+    var empty = document.getElementById('quoteEmpty');
+    var priced = document.getElementById('quotePriced');
+    var custom = document.getElementById('quoteCustom');
+    var bar = document.getElementById('quoteBar');
+    var summary = document.getElementById('quoteSummary');
+    var summaryOnScreen = false;
+
+    function money(amount) {
+        var whole = Math.abs(amount - Math.round(amount)) < 0.005;
+        return '$' + amount.toLocaleString('en-US', {
+            minimumFractionDigits: whole ? 0 : 2,
+            maximumFractionDigits: whole ? 0 : 2
+        });
+    }
+
+    function planBySlug(slug) {
+        for (var i = 0; i < data.plans.length; i++) {
+            if (data.plans[i].slug === slug) { return data.plans[i]; }
+        }
+        return null;
+    }
+
+    function selectedPlan() {
+        var input = form.querySelector('input[name="plan"]:checked');
+        return input ? planBySlug(input.value) : null;
+    }
+
+    // The band covering this many units; undefined when the plan has none for that size.
+    function bandFor(plan, units) {
+        for (var i = 0; i < plan.bands.length; i++) {
+            var band = plan.bands[i];
+            if (units >= band.min && (band.max === null || units <= band.max)) { return band; }
+        }
+        return undefined;
+    }
+
+    function lowestPrice(plan) {
+        var lowest = null;
+        plan.bands.forEach(function (band) {
+            if (band.price !== null && (lowest === null || band.price < lowest)) { lowest = band.price; }
+        });
+        return lowest;
+    }
+
+    function addLine(list, label, amount) {
+        var item = document.createElement('li');
+        var name = document.createElement('span');
+        var value = document.createElement('span');
+        name.textContent = label;
+        value.textContent = amount;
+        item.appendChild(name);
+        item.appendChild(value);
+        list.appendChild(item);
+    }
+
+    function update() {
+        var units = parseInt(unitsInput.value, 10);
+        var hasUnits = units > 0;
+        var plan = selectedPlan();
+
+        // Price shown on each service card
+        data.plans.forEach(function (each) {
+            var target = form.querySelector('[data-plan-price="' + each.slug + '"]');
+            if (!target) { return; }
+            var text;
+            if (hasUnits) {
+                var band = bandFor(each, units);
+                text = band && band.price !== null ? money(band.price) + ' a month' : 'Custom quote';
+            } else {
+                var lowest = lowestPrice(each);
+                text = lowest !== null ? 'From ' + money(lowest) + ' a month' : 'Custom quote';
+            }
+            target.textContent = text;
+        });
+
+        // Add-ons and owner fees that belong to the chosen service
+        var addonsTotal = 0;
+        var chosenAddons = [];
+        var visibleAddons = 0;
+        form.querySelectorAll('.quote-addon').forEach(function (row) {
+            var applies = !!plan && row.getAttribute('data-plans').split(' ').indexOf(plan.slug) !== -1;
+            row.hidden = !applies;
+            var check = row.querySelector('.quote-addon-check');
+            var qtyBox = row.querySelector('.quote-addon-qty');
+            var qtyInput = row.querySelector('.quote-addon-qty-input');
+            if (qtyBox) { qtyBox.hidden = !check.checked; }
+            if (!applies) { return; }
+            visibleAddons += 1;
+            if (!check.checked) { return; }
+            var spec = data.addons[row.getAttribute('data-addon')];
+            if (!spec) { return; }
+            var quantity = 1;
+            if (spec.takesQuantity && qtyInput) {
+                quantity = Math.max(1, Math.min(parseInt(qtyInput.value, 10) || 1, spec.max));
+            }
+            var cost = spec.base + spec.unit * quantity;
+            addonsTotal += cost;
+            chosenAddons.push({ name: spec.name + (spec.takesQuantity ? ' x ' + quantity : ''), cost: cost });
+        });
+        document.getElementById('quoteNoAddons').hidden = visibleAddons > 0;
+
+        var ownerBlock = document.getElementById('quoteOwnerFees');
+        if (ownerBlock) {
+            var ownerRows = 0;
+            ownerBlock.querySelectorAll('tr[data-plans]').forEach(function (row) {
+                var applies = !!plan && row.getAttribute('data-plans').split(' ').indexOf(plan.slug) !== -1;
+                row.hidden = !applies;
+                if (applies) { ownerRows += 1; }
+            });
+            ownerBlock.hidden = ownerRows === 0;
+        }
+
+        // The estimate
+        var band = plan && hasUnits ? bandFor(plan, units) : undefined;
+        var isPriced = !!band && band.price !== null;
+        var isCustom = !!plan && hasUnits && !isPriced;
+        empty.hidden = hasUnits && !!plan;
+        priced.hidden = !isPriced;
+        custom.hidden = !isCustom;
+
+        var submit = document.getElementById('quoteSubmit');
+        var title = document.getElementById('quoteContactTitle');
+        var barPrice = '';
+        document.getElementById('quoteFineprint').textContent = isCustom
+            ? 'Your written proposal lists every fee. No setup fee.'
+            : 'An estimate from what you entered. We confirm your fee in a written proposal after reviewing your budget. No setup fee.';
+
+        if (isPriced) {
+            document.getElementById('quoteMonthly').textContent = money(band.price);
+            var lines = document.getElementById('quoteLines');
+            lines.textContent = '';
+            addLine(lines, plan.name + ', ' + units + (units === 1 ? ' unit' : ' units'), money(band.price * 12) + ' a year');
+            chosenAddons.forEach(function (addon) {
+                addLine(lines, addon.name, money(addon.cost) + ' a year');
+            });
+            document.getElementById('quoteAnnual').textContent = money(band.price * 12 + addonsTotal);
+            submit.textContent = 'Send me this quote';
+            title.textContent = 'Get this quote in writing';
+            barPrice = money(band.price) + ' a month';
+        } else if (isCustom) {
+            document.getElementById('quoteCustomNote').textContent =
+                plan.customNote || 'We price this for you once we know a little about your community, usually the same day.';
+            submit.textContent = 'Get my price';
+            title.textContent = 'Tell us where to send it';
+            barPrice = 'Custom quote';
+        } else {
+            submit.textContent = 'Send me this quote';
+            title.textContent = 'Get this quote in writing';
+        }
+
+        document.getElementById('quoteBarPrice').textContent = barPrice;
+        bar.hidden = !barPrice || summaryOnScreen;
+    }
+
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+            // Hide the pinned bar once the visitor has reached the estimate, and keep it hidden below it.
+            summaryOnScreen = entries[0].isIntersecting || entries[0].boundingClientRect.top < 0;
+            update();
+        }, { threshold: 0.15 }).observe(summary);
+    }
+
+    // Check the required fields before sending, and take the visitor to the first problem.
+    form.addEventListener('submit', function (event) {
+        var firstBad = null;
+        form.querySelectorAll('[required]').forEach(function (field) {
+            var value = field.value.trim();
+            var bad = !value;
+            if (field.type === 'email' && value) { bad = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value); }
+            if (field.type === 'number' && value) { bad = !(parseInt(value, 10) > 0); }
+            field.classList.toggle('is-invalid', bad);
+            if (bad && !firstBad) { firstBad = field; }
+        });
+        if (firstBad) {
+            event.preventDefault();
+            firstBad.focus();
+            firstBad.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+    });
+
+    update();
+
+    var errors = document.getElementById('quoteErrors');
+    if (errors) { errors.scrollIntoView({ block: 'center' }); }
+})();
+</script>
+{% endblock %}
