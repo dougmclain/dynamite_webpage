@@ -6,7 +6,7 @@ from django.core import mail, signing
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
-from django.urls import reverse
+from django.urls import resolve, reverse
 
 from . import crm
 from .models import QuoteAddOn, QuotePlan, QuoteRequest
@@ -99,6 +99,16 @@ class QuotePricingTests(TestCase):
         result = build_quote(self.financial, 44, {"addon_resale-certificate": "on"})
         self.assertEqual(result["addons_annual"], Decimal("0"))
 
+    def test_quantity_is_read_the_way_the_page_reads_it(self):
+        addon = QuoteAddOn.objects.get(slug="board-meeting-attendance")
+        self.assertEqual(addon.clamp_quantity(None), addon.default_quantity)   # nothing sent
+        for sent, expected in (("6", 6), ("2.0", 2), ("2.9", 2), (" 7 ", 7), (5, 5),
+                               ("", 1), ("abc", 1), ("0", 1), ("-3", 1)):
+            self.assertEqual(addon.clamp_quantity(sent), expected, repr(sent))
+        # "6.0" extra-meeting requests are priced as six, the figure the page showed.
+        post = {"addon_board-meeting-attendance": "on", "qty_board-meeting-attendance": "6.0"}
+        self.assertEqual(build_quote(self.financial, 44, post)["annual"], Decimal("6300"))
+
     def test_quantity_is_clamped(self):
         result = build_quote(self.financial, 44, {"addon_member-meetings": "on", "qty_member-meetings": "999"})
         limit = QuoteAddOn.objects.get(slug="member-meetings").max_quantity
@@ -152,8 +162,12 @@ class QuotePageTests(TestCase):
     def test_sending_saves_the_request_and_emails_the_team(self):
         response = self.client.post(reverse("core:quote"), self.valid_post())
         saved = QuoteRequest.objects.get()
-        self.assertRedirects(response, reverse("core:quote_sent", args=[signing.dumps(saved.pk, salt=QUOTE_SALT)]),
-                             fetch_redirect_response=False)
+        # The link is signed with the time it was made, so read the one that came back
+        # instead of signing another.
+        self.assertEqual(response.status_code, 302)
+        match = resolve(response.url)
+        self.assertEqual(match.view_name, "core:quote_sent")
+        self.assertEqual(signing.loads(match.kwargs["token"], salt=QUOTE_SALT), saved.pk)
         self.assertEqual(saved.monthly_estimate, Decimal("500"))
         self.assertEqual(saved.addons_annual, Decimal("300"))
         self.assertEqual(saved.annual_estimate, Decimal("6300"))

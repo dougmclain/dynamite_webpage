@@ -7,6 +7,7 @@ Prices live in the database so they can be changed in the Django admin without a
     QuoteAddOn      a fee schedule line: an optional add-on, or a fee paid by an owner
     QuoteRequest    one board's request, with the estimate it was shown and its sales status
 """
+import re
 from decimal import Decimal
 
 from django.db import models
@@ -126,12 +127,21 @@ class QuoteAddOn(models.Model):
         return bool(self.quantity_label)
 
     def clamp_quantity(self, quantity):
+        """How many of this line a request is for, kept between 1 and the limit.
+
+        Reads the number the way the quote page's script does (the whole number
+        at the start, so "2.0" is 2), so the price that is saved, emailed and
+        confirmed is the price the board was shown. Nothing sent at all means
+        the default; something sent that isn't a number counts as 1, as it
+        does on the page.
+        """
         if not self.takes_quantity:
             return 1
-        try:
-            quantity = int(quantity or self.default_quantity)
-        except (TypeError, ValueError):
+        if quantity is None:
             quantity = self.default_quantity
+        elif not isinstance(quantity, int):
+            match = re.match(r"\s*[+-]?\d+", str(quantity))
+            quantity = int(match.group()) if match else 1
         return max(1, min(quantity, self.max_quantity))
 
     @property

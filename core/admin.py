@@ -65,6 +65,11 @@ class QuoteRequestAdmin(admin.ModelAdmin):
                                              "addons_annual", "annual_estimate")}),
     )
 
+    def has_add_permission(self, request):
+        # Requests come from the quote page, which prices them. The form here
+        # could not: the priced fields are read-only.
+        return False
+
     @admin.display(description="Estimate")
     def estimate(self, obj):
         if obj.monthly_estimate is None:
