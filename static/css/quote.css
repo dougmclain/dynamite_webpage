@@ -299,9 +299,15 @@
     font-size: 0.97rem;
 }
 
+.quote-lines li span:first-child {
+    flex: 1 1 45%;
+}
+
+/* A long amount ("$100 a year, plus postage and printing at cost") wraps under itself
+   instead of squeezing the label into a one-word column on a phone. */
 .quote-lines li span:last-child {
     text-align: right;
-    white-space: nowrap;
+    max-width: 55%;
 }
 
 .quote-total {
@@ -411,8 +417,98 @@
     }
 }
 
+/* "Everything your association gets": headings with their lists, two columns when there is room */
+.quote-included-groups {
+    columns: 1;
+    column-gap: 2rem;
+}
+
+@media (min-width: 768px) {
+    .quote-included-groups {
+        columns: 2;
+    }
+}
+
+.quote-included-group {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: 1.1rem;
+}
+
+.quote-included-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--dynamite-navy);
+    margin: 0 0 0.35rem;
+}
+
+.quote-included-group ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.quote-included-group li {
+    font-size: 0.92rem;
+    margin-bottom: 0.15rem;
+}
+
+/* Printing a quote for the board: the quote only. The site's top bar, menu and footer
+   (quick links, services, contact) are left off the page. */
 @media print {
+    body > :not(main),
+    .d-print-none {
+        display: none !important;
+    }
+
+    .quote-section {
+        padding-top: 0.5rem !important;
+        padding-bottom: 0 !important;
+    }
+
+    /* Browsers leave background colours out of a printout unless told otherwise, which
+       would turn the white heading on its navy band into white on white. Print it dark. */
+    .location-header {
+        background: #fff !important;
+        border-bottom: 2px solid var(--dynamite-navy);
+    }
+
+    .location-header .location-main-title,
+    .location-header .quote-lead {
+        color: var(--dynamite-navy) !important;
+    }
+
+    /* Use the width of the paper, not the narrow column the screen uses. */
+    .quote-section .container {
+        max-width: none !important;
+    }
+
+    .quote-section .col-lg-7 {
+        flex: 0 0 100% !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+
     .quote-summary {
         border-width: 1px;
+    }
+
+    /* Page one is the estimate; the list of everything included starts page two. */
+    .quote-included {
+        break-before: page;
+        page-break-before: always;
+        margin-top: 0 !important;
+    }
+
+    .quote-included-groups {
+        columns: 3;
+        column-gap: 1.5rem;
+    }
+
+    .quote-included-group li {
+        font-size: 0.85rem;
+    }
+
+    a[href]::after {
+        content: none !important;
     }
 }

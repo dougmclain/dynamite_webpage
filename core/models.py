@@ -5,6 +5,7 @@ Prices live in the database so they can be changed in the Django admin without a
     QuotePlan       a service level (financial management, full management, software)
     QuotePriceBand  that plan's monthly fee for a range of units; no price = custom quote
     QuoteAddOn      a fee schedule line: an optional add-on, or a fee paid by an owner
+    QuoteIncludedGroup  a heading and its list in "Everything your association gets"
     QuoteRequest    one board's request, with the estimate it was shown and its sales status
 """
 import re
@@ -169,6 +170,38 @@ class QuoteAddOn(models.Model):
                 return f"{money(self.base_price)} + {money(self.unit_price)} each"
             return f"{money(self.unit_price)} each"
         return f"{money(self.base_price)} a year"
+
+
+class QuoteIncludedGroup(models.Model):
+    """One heading and its list in the "Everything your association gets" section.
+
+    The quote page and the printable confirmation page list everything a board gets with
+    the service it picked: the work Dynamite does and every tool in HOA Fiscal. Each group
+    is tied to the plans it applies to, so the list follows the chosen service.
+
+    Keep this to what is live for customers today. The HOA Fiscal tools mirror the
+    what's-included page at hoafiscal.com/plans/.
+    """
+
+    name = models.CharField(max_length=80, help_text="The heading, e.g. \"Owner payments and portal\".")
+    items = models.TextField(help_text="One item per line.")
+    plans = models.ManyToManyField(
+        QuotePlan, related_name="included_groups", blank=True,
+        help_text="The service levels this group is shown for.",
+    )
+    active = models.BooleanField(default=True)
+    order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "included group"
+        verbose_name_plural = "what's included (groups)"
+
+    def __str__(self):
+        return self.name
+
+    def item_list(self):
+        return [line.strip() for line in self.items.splitlines() if line.strip()]
 
 
 class QuoteRequest(models.Model):
