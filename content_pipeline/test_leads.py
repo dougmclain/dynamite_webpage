@@ -72,6 +72,28 @@ class LeadTrackingTests(TestCase):
         self.assertNotIn("SIGNED-TOKEN", stored)
         self.assertNotIn("someone", stored)
 
+    def test_a_secret_in_the_path_is_not_stored(self):
+        # A signed link, a saved item's id, a reset key and an email address can all sit in a path.
+        signed = "eyJzYXZlIjoxLCJlbWFpbCI6ImJvYXJkQGV4YW1wbGUuY29tIn0:1vAbCd:Zm9vYmFyYmF6cXV4"
+        request = self._post(
+            landing=f"https://www.hoameeting.com/hoa-compliance-checklist/account/{signed}/",
+            referrer="https://user:pw@mail.example.com/u/someone%40example.com/inbox",
+            form_page="https://www.hoameeting.com/hoa-compliance-checklist/saved/"
+                      "0b9823fe-27e9-4abb-9c2c-59026b94502b/",
+        )
+        lead = Lead.objects.get(pk=leads.record_lead(request, "checklist_signup"))
+        self.assertEqual(lead.landing_page, "/hoa-compliance-checklist/account/*/")
+        self.assertEqual(lead.form_page, "/hoa-compliance-checklist/saved/*/")
+        self.assertEqual(lead.referrer, "https://mail.example.com/u/*/inbox")
+        self.assertEqual(leads._path("/reset/MQ/c8x-0123456789abcdef0123456789abcdef/"), "/reset/MQ/*/")
+        self.assertEqual(leads._path("/activate/abc%3A1vAbCd%3Axyz/"), "/activate/*/")
+
+    def test_ordinary_pages_are_stored_as_they_are(self):
+        for path in ("/", "/register/", "/blog/how-to-run-an-hoa-budget-ratification-vote-online/",
+                     "/blog/ars-33-1813-open-meeting-notice-requirements/", "/locations/city/vancouver/wa/",
+                     "/associations/1234/meetings/2026/", "/hoa-taxes/"):
+            self.assertEqual(leads._path("https://www.example.com" + path + "?x=1"), path)
+
     def test_a_view_can_name_the_channel(self):
         request = self._post(landing="https://www.hoafiscal.com/signup/elections/")
         lead = Lead.objects.get(pk=leads.record_lead(request, "elections_signup", channel="our_sites"))
@@ -126,7 +148,7 @@ class LeadTrackingTests(TestCase):
 
     # --- rows recorded before this change -------------------------------------------------------
 
-    def test_stored_query_strings_are_removed_and_ai_visits_refiled(self):
+    def test_stored_query_strings_and_secrets_are_removed_and_ai_visits_refiled(self):
         token_row = Lead.objects.create(
             form="elections_signup", landing_page="/signup/elections/?t=SIGNED-TOKEN&utm_source=hoameeting",
             form_page="/signup/elections/?t=SIGNED-TOKEN", referrer="https://www.hoameeting.com/vote/?x=1#top",
@@ -135,10 +157,20 @@ class LeadTrackingTests(TestCase):
                                      utm_source="chatgpt.com")
         plain = Lead.objects.create(form="contact", channel="direct", landing_page="/pricing/",
                                     referrer="https://www.google.com/", utm_source="newsletter")
+        signed = Lead.objects.create(
+            form="checklist_signup", landing_page="/hoa-compliance-checklist/account/eyJlbWFpbCI6ImIifQ:1vAbCd:c2ln/",
+            form_page="/hoa-compliance-checklist/saved/0b9823fe-27e9-4abb-9c2c-59026b94502b/?x=1",
+            referrer="https://mail.example.com/u/someone%40example.com/inbox")
         when = timezone.now() - dt.timedelta(days=20)
         Lead.objects.update(created=when)
 
         tidy_migration.tidy(apps, None)
+
+        signed.refresh_from_db()
+        self.assertEqual(signed.landing_page, "/hoa-compliance-checklist/account/*/")
+        self.assertEqual(signed.form_page, "/hoa-compliance-checklist/saved/*/")
+        self.assertEqual(signed.referrer, "https://mail.example.com/u/*/inbox")
+        self.assertEqual(signed.created, when)
 
         token_row.refresh_from_db()
         self.assertEqual(token_row.landing_page, "/signup/elections/")

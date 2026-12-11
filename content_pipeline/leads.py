@@ -7,10 +7,12 @@ so record_lead swallows its own errors.
 
 Only the path of a page is stored, never its query string. A query string can carry a sign-in
 token or an email address (the hoameeting hand-off link does), and the campaign tags in it are
-kept in their own columns.
+kept in their own columns. A part of the path that is itself a secret (a signed link, a saved
+item's id, a password-reset key, an email address) is stored as "*".
 """
 import logging
-from urllib.parse import parse_qs, urlsplit
+import re
+from urllib.parse import parse_qs, unquote, urlsplit
 
 logger = logging.getLogger(__name__)
 
@@ -60,15 +62,36 @@ def classify(referrer, landing, own_host=""):
     return "referral"
 
 
+# Parts of a path that are secrets, not page names (see the module docstring). A slug is short
+# words joined by hyphens; a signed value has colons, and a key is a long run of letters and digits.
+_UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.IGNORECASE)
+_LONG_RUN = re.compile(r"[A-Za-z0-9]{20,}")
+_DIGIT_OR_CAPITAL = re.compile(r"[0-9A-Z]")
+
+
+def _is_secret(part):
+    part = unquote(part)
+    if ":" in part or "@" in part or _UUID.fullmatch(part):
+        return True
+    return any(_DIGIT_OR_CAPITAL.search(run) for run in _LONG_RUN.findall(part))
+
+
+def _without_secrets(path):
+    return "/".join("*" if _is_secret(part) else part for part in path.split("/"))
+
+
 def _path(url):
-    """The path of a page, without its query string (see the module docstring)."""
+    """The path of a page, without its query string or any secret in it (see the module docstring)."""
     if not url:
         return ""
-    return urlsplit(url).path or "/"
+    try:
+        return _without_secrets(urlsplit(url).path or "/")
+    except ValueError:
+        return ""
 
 
 def _page(url):
-    """A referring page as scheme://host/path, without query string or fragment."""
+    """A referring page as scheme://host/path, without query string, fragment or secrets."""
     if not url:
         return ""
     try:
@@ -77,7 +100,8 @@ def _page(url):
         return ""
     if not p.hostname:
         return ""
-    return f"{p.scheme}://{p.netloc}{p.path}"
+    host = p.netloc.rsplit("@", 1)[-1]  # never a user name or password
+    return f"{p.scheme}://{host}{_without_secrets(p.path)}"
 
 
 def record_lead(request, form, channel=None):
