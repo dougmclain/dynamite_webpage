@@ -479,6 +479,9 @@ class TaxRequestFormTests(TestCase):
         self.assertContains(response, "Trade HOA Stress for Success")
         self.assertContains(response, "hoataxhelp.com")
         self.assertContains(response, 'name="started"')
+        self.assertContains(response, 'id="taxRequestForm"')
+        self.assertContains(response, 'id="taxStickyCta"')
+        self.assertContains(response, 'id="pricing"')
 
     def test_a_request_is_saved_emailed_and_counted(self):
         from content_pipeline.models import Lead
@@ -498,6 +501,8 @@ class TaxRequestFormTests(TestCase):
         self.assertEqual(Lead.objects.filter(form="tax").count(), 1)
         followed = self.client.get(response.url)
         self.assertContains(followed, "Your request is in")
+        # Once a request is in, the form gives way to the thank-you note.
+        self.assertNotContains(followed, 'id="taxRequestForm"')
 
     def test_one_association_defaults_and_missing_fields(self):
         from .models import TaxInquiry
