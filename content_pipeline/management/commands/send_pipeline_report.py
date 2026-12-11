@@ -60,7 +60,7 @@ JSON_BEGIN = "-----BEGIN PIPELINE REPORT JSON-----"
 JSON_END = "-----END PIPELINE REPORT JSON-----"
 DEFAULT_TO = "dougm@hoafiscal.com"
 
-FORM_NAMES = {"contact": "contact form", "quote": "quote request", "demo": "demo request",
+FORM_NAMES = {"contact": "contact form", "quote": "quote request", "tax": "tax return request", "demo": "demo request",
               "signup": "sign-up", "register": "registration", "trial": "free trial"}
 CHANNEL_NAMES = {"search": "Google or Bing search", "ai": "AI assistant (ChatGPT, Perplexity and so on)",
                  "paid": "Paid ads", "our_sites": "Our other sites", "referral": "Another website",

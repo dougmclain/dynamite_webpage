@@ -305,3 +305,46 @@
         -webkit-overflow-scrolling: touch;
     }
 }
+
+/* December 2026: secondary hero link, tax return request form, preparer box */
+.tax-secondary-link {
+    color: var(--dynamite-navy);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.tax-form-box {
+    background-color: #fff;
+    border: 1px solid #e3e6ea;
+    border-top: 4px solid var(--dynamite-orange);
+    border-radius: 8px;
+    padding: 2rem;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.tax-form-box legend {
+    float: none;
+    width: auto;
+    margin-bottom: 0.5rem;
+}
+
+.tax-form-box .form-check-inline {
+    margin-bottom: 0.25rem;
+}
+
+#tax-request,
+#portfolio,
+#tax-calendar,
+#form-1120h-or-1120 {
+    scroll-margin-top: 90px;
+}
+
+.tax-preparer-box {
+    margin-top: 0 !important;
+}
+
+@media (max-width: 576px) {
+    .tax-form-box {
+        padding: 1.25rem;
+    }
+}
