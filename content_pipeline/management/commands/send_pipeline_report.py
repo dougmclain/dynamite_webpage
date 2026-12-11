@@ -53,6 +53,7 @@ from django.test import RequestFactory
 from django.utils import timezone
 
 from content_pipeline import api, conf
+from content_pipeline.leads import NOT_LEADS
 from content_pipeline.models import SearchSnapshot
 
 SUBJECT_TAG = "[pipeline-report]"
@@ -66,6 +67,9 @@ CHANNEL_NAMES = {"search": "Google or Bing search", "ai": "AI assistant (ChatGPT
                  "paid": "Paid ads", "our_sites": "Our other sites", "referral": "Another website",
                  "direct": "Typed the address, or not tracked"}
 UNKNOWN_PAGE = "(unknown)"
+# Form submissions that are recorded but are not leads (content_pipeline.leads.NOT_LEADS).
+SET_ASIDE_NAMES = {"contact_pitch": ("sales pitch", "sales pitches"),
+                   "signup_started": ("sign-up not confirmed", "sign-ups not confirmed")}
 
 # Search highlights: what counts as "close to page one", "seen but not clicked" and a real move.
 NEAR_PAGE_ONE = (10.5, 20.0)
@@ -133,8 +137,9 @@ def _lead_weeks():
     now = timezone.now()
     week = dt.timedelta(days=7)
     try:
-        return {"this_week": Lead.objects.filter(created__gte=now - week).count(),
-                "week_before": Lead.objects.filter(created__gte=now - 2 * week, created__lt=now - week).count()}
+        real = Lead.objects.exclude(form__in=NOT_LEADS)
+        return {"this_week": real.filter(created__gte=now - week).count(),
+                "week_before": real.filter(created__gte=now - 2 * week, created__lt=now - week).count()}
     except DatabaseError:
         return None
 
@@ -287,6 +292,15 @@ def search_summary(snapshots):
     }
 
 
+def _set_aside_text(set_aside):
+    """'9 sales pitches, 82 sign-ups not confirmed' for the forms that were not counted as leads."""
+    parts = []
+    for form, n in set_aside or []:
+        one, many = SET_ASIDE_NAMES.get(form, ((form or "other").replace("_", " "),) * 2)
+        parts.append("%s %s" % (n, one if n == 1 else many))
+    return ", ".join(parts)
+
+
 def lead_summary(status, lead_weeks):
     leads = status.get("leads")
     if not isinstance(leads, dict):
@@ -306,6 +320,7 @@ def lead_summary(status, lead_weeks):
         "by_channel": sorted((w7.get("by_channel") or {}).items(), key=lambda kv: -kv[1]),
         "pages": pages[:5],
         "untracked": untracked,
+        "set_aside": sorted((w7.get("set_aside") or {}).items(), key=lambda kv: -kv[1]),
     }
 
 
@@ -398,6 +413,8 @@ def _summary_lines(digest):
         if leads["untracked"]:
             lines.append("No tracking: %s (sent without the page's tracking, most likely bots or sales pitches)"
                          % leads["untracked"])
+        if leads["set_aside"]:
+            lines.append("Not counted as leads: %s." % _set_aside_text(leads["set_aside"]))
 
     lines += ["", "BLOG DRAFTS"]
     for b in digest["review"]:
@@ -548,6 +565,9 @@ def _render_html(digest):
         if leads["untracked"]:
             out.append(_p("%s arrived without the page's tracking. Real visitors almost always carry it, so "
                           "these are most likely bots or sales pitches." % _e(_plural(leads["untracked"], "lead")),
+                          muted=True, size=14))
+        if leads["set_aside"]:
+            out.append(_p("<strong>Not counted as leads:</strong> %s." % _e(_set_aside_text(leads["set_aside"])),
                           muted=True, size=14))
         out.append(_p("Names and messages are in the contact emails.", muted=True, size=13))
 

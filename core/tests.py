@@ -5,11 +5,15 @@ from unittest import mock
 from django.core import mail, signing
 from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import resolve, reverse
+
+from content_pipeline import leads
+from content_pipeline.models import Lead
 
 from . import crm
 from .models import QuoteAddOn, QuotePlan, QuoteRequest
+from .pitch import MARK, looks_like_pitch
 from .quotes import build_quote, pricing_payload
 from .views import CONTACT_SALT, QUOTE_SALT
 
@@ -445,3 +449,96 @@ class ContactFormTests(TestCase):
             response = self.client.post(reverse("core:contact"), self.valid_post())
         self.assertRedirects(response, reverse("core:contact"), fetch_redirect_response=False)
         self.assertEqual(len(mail.outbox), 1)
+
+    # --- sales pitches are passed on but not counted as leads -------------------------------
+
+    PITCH = ("Hi, I can send 5,000 targeted visitors to your website this month. "
+             "Prices start at $49. Reply YES for a free trial.")
+
+    def test_an_inquiry_is_counted_as_a_lead(self):
+        self.client.post(reverse("core:contact"), self.valid_post())
+        self.assertNotIn(MARK, mail.outbox[0].subject)
+        self.assertEqual(Lead.objects.get().form, "contact")
+        self.assertEqual(leads.summary(7)["total"], 1)
+
+    def test_a_sales_pitch_is_still_emailed_but_marked_and_not_counted(self):
+        response = self.client.post(reverse("core:contact"), self.valid_post(comments=self.PITCH))
+        self.assertRedirects(response, reverse("core:contact"), fetch_redirect_response=False)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertTrue(mail.outbox[0].subject.startswith(MARK + " New Contact Form Submission from Robin Vale"))
+        self.assertIn("targeted visitors", mail.outbox[0].body)
+        self.assertEqual(Lead.objects.get().form, "contact_pitch")
+        week = leads.summary(7)
+        self.assertEqual((week["total"], week["set_aside"]), (0, {"contact_pitch": 1}))
+
+    @LEADS_ON
+    @mock.patch("core.crm.requests.post", return_value=FakeResponse())
+    def test_a_sales_pitch_is_filed_in_hoa_fiscal_with_the_mark(self, post):
+        self.client.post(reverse("core:contact"), self.valid_post(comments=self.PITCH))
+        post.assert_called_once()
+        self.assertTrue(post.call_args.kwargs["json"]["message"].startswith(MARK + " Hi, I can send"))
+
+
+class PitchRuleTests(SimpleTestCase):
+    """core/pitch.py: what reads as someone selling something. All text here is made up."""
+
+    SITE = "www.dynamitemanagement.com"
+
+    def is_pitch(self, message, tracked=True):
+        return looks_like_pitch(message, tracked=tracked, site_host=self.SITE)
+
+    def test_pitches(self):
+        for message in (
+            "I can send 5,000 targeted visitors to your website this month. Prices start at $49.",
+            "We sell permanent do-follow backlinks and guest posts on high authority sites. Interested?",
+            "Is dynamitemanagement.com showing up on Google Maps? We can fix that this week.",
+            "Your business is not being recommended by ChatGPT. Reply YES and I will show you why.",
+            "I am looking for an investment opportunity and can offer funding. Send me your pitch deck.",
+            "I made a short promo video to advertise your services, see it at https://video.example/v/123",
+            "Want more traffic? To stop these messages reply STOP and I will take you off my list.",
+            "We make an engaging video to explain what you do. Videos cost just $150, voice-over included.",
+            "Get more traffic from our partner sites. Try it free for 7 days, cancel anytime.",
+            "We would like to know your product range and commercial terms for potential partners.",
+            "Get a free audit of how you rank. Our SEO audit shows what to fix.",
+            "Лечение зависимостей в нашей клинике, запись на сайте https://clinic.example/",
+        ):
+            for tracked in (True, False):
+                self.assertTrue(self.is_pitch(message, tracked), message)
+
+    def test_inquiries(self):
+        for message in (
+            "Do you handle Oregon associations?",
+            "Please call me.",
+            "We are a 16-home townhome HOA going self-managed and need our 1120-H filed. Can you help?",
+            "Our condo board would like a management proposal for 48 units in Vancouver.",
+            "I found your website while looking for a new manager for our building.",
+            "What do you charge for monthly financial statements and the annual budget?",
+            # An association that happens to use a seller's words is still an association.
+            "Our HOA board wants a new website and better SEO, plus bookkeeping. See https://ourhoa.example",
+            "We need help investing our reserve funds; the board is reviewing the reserve funding plan.",
+            "Can you do a free audit of our association books before we sign up?",
+            "Nuestra asociación de propietarios necesita ayuda con el presupuesto y la declaración de impuestos.",
+        ):
+            for tracked in (True, False):
+                self.assertFalse(self.is_pitch(message, tracked), message)
+
+    def test_one_sign_only_counts_when_the_form_came_without_tracking(self):
+        for message in (
+            "Take a look: https://offers.example/now",
+            "Xk29fjq8Lmz01pQw7Rt4vB",                               # a script testing the form
+            "მინდოდა გამეგო თქვენი ფასი.",                          # not a language our boards write in
+        ):
+            self.assertFalse(self.is_pitch(message, tracked=True), message)
+            self.assertTrue(self.is_pitch(message, tracked=False), message)
+
+    def test_your_website_alone_is_never_enough(self):
+        message = "I found your website and would like a call back."
+        self.assertFalse(self.is_pitch(message, tracked=True))
+        self.assertFalse(self.is_pitch(message, tracked=False))
+
+    def test_naming_this_site_is_one_sign_not_two(self):
+        message = "I saw the pricing on https://www.dynamitemanagement.com/pricing/ and want to talk."
+        self.assertFalse(self.is_pitch(message, tracked=True))
+
+    def test_an_empty_message_is_not_a_pitch(self):
+        self.assertFalse(self.is_pitch("", tracked=False))

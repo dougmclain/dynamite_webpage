@@ -6,7 +6,7 @@ from django.core.mail import EmailMessage, get_connection, send_mail
 from django.conf import settings
 from django.urls import reverse
 from content_pipeline.leads import record_lead
-from . import crm
+from . import crm, pitch
 from .forms import ContactForm, QuoteRequestForm
 from .models import QuoteRequest
 from .quotes import US_STATES, active_plans, build_quote, pricing_payload
@@ -250,9 +250,20 @@ def contact(request):
                 email = form.cleaned_data['email']
                 phone = form.cleaned_data['phone']
                 comments = form.cleaned_data['comments']
-                
+
+                # A message that reads as someone selling something is still sent on and
+                # filed, marked so it can be skipped at a glance; it is only kept out of
+                # the lead count (see core/pitch.py).
+                is_pitch = pitch.looks_like_pitch(
+                    comments,
+                    tracked=bool(request.POST.get('lead_landing')),
+                    site_host=request.get_host(),
+                )
+
                 # Prepare email content
                 subject = f'New Contact Form Submission from {first_name} {last_name}'
+                if is_pitch:
+                    subject = f'{pitch.MARK} {subject}'
                 message = f"""
                 Contact Form Details:
                 
@@ -277,8 +288,9 @@ def contact(request):
                     fail_silently=False,
                 )
                 
-                record_lead(request, "contact")
-                crm.send_contact(first_name, last_name, email, phone, comments, request)
+                record_lead(request, "contact_pitch" if is_pitch else "contact")
+                crm.send_contact(first_name, last_name, email, phone,
+                                 f'{pitch.MARK} {comments}' if is_pitch else comments, request)
                 messages.success(request, "Thank you for contacting us! Your message has been sent successfully.")
                 return redirect('core:contact')
                 
