@@ -447,6 +447,89 @@ class ContactFormTests(TestCase):
         self.assertEqual(len(mail.outbox), 1)
 
 
+def tax_token(seconds_ago=60):
+    import time
+    from .views import TAX_SALT
+    return signing.dumps(time.time() - seconds_ago, salt=TAX_SALT)
+
+
+@override_settings(STORAGES=TEST_STORAGES, TURNSTILE_SECRET_KEY="", TURNSTILE_SITE_KEY="",
+                   QUOTE_NOTIFY_EMAILS=["team@example.com"])
+class TaxRequestFormTests(TestCase):
+
+    def valid_post(self, **changes):
+        data = {
+            "who": "manager", "organization": "Lakeside Community Management", "state": "WI",
+            "associations": "170", "units": "", "return_type": "unsure", "year_end": "calendar",
+            "behind": "no", "state_return": "1",
+            "name": "Jordan Manager", "email": "jordan@example.com", "phone": "608-555-0100",
+            "notes": "Mostly 1120-H, a few on 1120.",
+            "website": "", "started": tax_token(),
+        }
+        data.update(changes)
+        return data
+
+    def test_page_shows_the_season_and_the_form(self):
+        response = self.client.get(reverse("core:hoa_taxes"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="tax-request"')
+        self.assertContains(response, 'id="portfolio"')
+        self.assertContains(response, "April 15, 2027")
+        self.assertContains(response, "$450")
+        self.assertContains(response, "Trade HOA Stress for Success")
+        self.assertContains(response, "hoataxhelp.com")
+        self.assertContains(response, 'name="started"')
+
+    def test_a_request_is_saved_emailed_and_counted(self):
+        from content_pipeline.models import Lead
+        from .models import TaxInquiry
+        response = self.client.post(reverse("core:hoa_taxes"), self.valid_post())
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response.url.endswith("?sent=1#tax-request"))
+        saved = TaxInquiry.objects.get()
+        self.assertEqual(saved.associations, 170)
+        self.assertTrue(saved.state_return)
+        self.assertEqual(saved.status, "new")
+        self.assertEqual(len(mail.outbox), 1)
+        message = mail.outbox[0]
+        self.assertIn("TAX RETURN REQUEST T-", message.subject)
+        self.assertIn("170 associations", message.subject)
+        self.assertEqual(message.reply_to, ["jordan@example.com"])
+        self.assertEqual(Lead.objects.filter(form="tax").count(), 1)
+        followed = self.client.get(response.url)
+        self.assertContains(followed, "Your request is in")
+
+    def test_one_association_defaults_and_missing_fields(self):
+        from .models import TaxInquiry
+        response = self.client.post(reverse("core:hoa_taxes"),
+                                    self.valid_post(email="", organization="", who="board", associations=""))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Enter your email address.")
+        self.assertContains(response, "Enter the association&#x27;s or company&#x27;s name.")
+        self.assertContains(response, 'value="Jordan Manager"')
+        self.assertEqual(TaxInquiry.objects.count(), 0)
+        self.client.post(reverse("core:hoa_taxes"), self.valid_post(who="board", associations="", units="16"))
+        self.assertEqual(TaxInquiry.objects.get().associations, 1)
+
+    def test_bots_are_turned_away(self):
+        from .models import TaxInquiry
+        self.assertEqual(self.client.post(reverse("core:hoa_taxes"),
+                                          self.valid_post(website="spam")).status_code, 400)
+        for started in (tax_token(seconds_ago=0), "", "forged", contact_token()):
+            self.client.post(reverse("core:hoa_taxes"), self.valid_post(started=started))
+        self.assertEqual(TaxInquiry.objects.count(), 0)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_mail_failure_does_not_lose_the_request(self):
+        from .models import TaxInquiry
+        with override_settings(EMAIL_BACKEND="django.core.mail.backends.smtp.EmailBackend",
+                               EMAIL_HOST="127.0.0.1", EMAIL_PORT=1):
+            with self.assertLogs("core.views", level="ERROR"):
+                response = self.client.post(reverse("core:hoa_taxes"), self.valid_post())
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(TaxInquiry.objects.count(), 1)
+
+
 @override_settings(STORAGES=TEST_STORAGES)
 class HoaTaxesPageTests(TestCase):
 
@@ -457,8 +540,7 @@ class HoaTaxesPageTests(TestCase):
 
     def test_page_targets_hoa_tax_return_searches(self):
         response = self.page()
-        self.assertContains(response, "<title>HOA Tax Return Preparation: Form 1120-H for $175")
-        self.assertContains(response, "HOA tax filing requirements at a glance")
+        self.assertContains(response, "<title>HOA Tax Return Preparation, 2027 Season")
         self.assertContains(response, "Looking for 1120-H software or a preparation tool?")
         self.assertContains(response, "April 15, 2027")
 
@@ -469,9 +551,9 @@ class HoaTaxesPageTests(TestCase):
         blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
         data = next(json.loads(b) for b in blocks if '"@type": "Service"' in b)
         service, faq = data
-        self.assertEqual([o["price"] for o in service["offers"]], ["175", "100", "450"])
+        self.assertEqual([o["price"] for o in service["offers"]], ["175", "450", "100"])
         questions = [q["name"] for q in faq["mainEntity"]]
-        self.assertEqual(len(questions), 12)
+        self.assertEqual(len(questions), 14)
         body = html.split("<body", 1)[1]
         for question in questions:
             self.assertIn(question, body)

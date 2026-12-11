@@ -232,3 +232,65 @@ class QuoteRequest(models.Model):
     @property
     def reference(self):
         return f"Q-{self.pk:05d}" if self.pk else "Q-new"
+
+
+class TaxInquiry(models.Model):
+    """A request for a tax return quote, sent from the form on /hoa-taxes/ (added Dec 2026).
+
+    Boards ask about one association; management companies ask about a portfolio. Either way
+    the team gets an email and the request is kept here so none is lost to a mail problem.
+    """
+
+    STATUS_CHOICES = QuoteRequest.STATUS_CHOICES
+    WHO_CHOICES = [
+        ("board", "Board member or treasurer"),
+        ("manager", "Management company"),
+        ("other", "Accountant, owner or someone else"),
+    ]
+    RETURN_CHOICES = [
+        ("1120h", "Form 1120-H"),
+        ("1120", "Form 1120"),
+        ("unsure", "Not sure, please tell us"),
+    ]
+    YEAR_END_CHOICES = [
+        ("calendar", "December 31"),
+        ("fiscal", "Another month"),
+        ("unsure", "Not sure"),
+    ]
+    BEHIND_CHOICES = [
+        ("no", "No, we are current"),
+        ("yes", "Yes, a year or more was missed"),
+        ("unsure", "Not sure"),
+    ]
+
+    created = models.DateTimeField(auto_now_add=True, db_index=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="new", db_index=True)
+
+    who = models.CharField("Who is asking", max_length=10, choices=WHO_CHOICES)
+    organization = models.CharField("Association or company", max_length=160)
+    state = models.CharField(max_length=2)
+    associations = models.PositiveIntegerField("Number of associations", default=1)
+    units = models.PositiveIntegerField("Units or homes", null=True, blank=True)
+    return_type = models.CharField("Return", max_length=10, choices=RETURN_CHOICES, default="unsure")
+    year_end = models.CharField("Tax year ends", max_length=10, choices=YEAR_END_CHOICES, default="calendar")
+    behind = models.CharField("Behind on filings", max_length=10, choices=BEHIND_CHOICES, default="no")
+    state_return = models.BooleanField("Wants the state return too", default=False)
+
+    name = models.CharField(max_length=120)
+    email = models.EmailField()
+    phone = models.CharField(max_length=30, blank=True)
+    notes = models.TextField(blank=True)
+
+    staff_notes = models.TextField(blank=True, help_text="Internal. Never shown to the person who asked.")
+
+    class Meta:
+        ordering = ["-created"]
+        verbose_name = "tax return request"
+        verbose_name_plural = "tax return requests"
+
+    def __str__(self):
+        return f"{self.reference} {self.organization}"
+
+    @property
+    def reference(self):
+        return f"T-{self.pk:05d}" if self.pk else "T-new"
