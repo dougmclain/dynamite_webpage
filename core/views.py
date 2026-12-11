@@ -7,8 +7,8 @@ from django.conf import settings
 from django.urls import reverse
 from content_pipeline.leads import record_lead
 from . import crm, pitch
-from .forms import ContactForm, QuoteRequestForm
-from .models import QuoteRequest
+from .forms import ContactForm, QuoteRequestForm, TaxInquiryForm
+from .models import QuoteRequest, TaxInquiry
 from .quotes import US_STATES, active_plans, build_quote, pricing_payload
 from honeypot.decorators import check_honeypot  # Add this import
 from decimal import Decimal
@@ -188,11 +188,125 @@ def about(request):
     """
     return render(request, 'core/about.html')
 
+TAX_SALT = 'core.tax'
+
+
+def _notify_tax_inquiry(request, inquiry):
+    """Email the team about a tax return request. It is already saved, so a mail failure
+    is logged and never shown to the person who asked."""
+    count = inquiry.associations or 1
+    size = f'{count} associations' if count > 1 else (f'{inquiry.units} units' if inquiry.units else '1 association')
+    subject = (f'TAX RETURN REQUEST {inquiry.reference}: {inquiry.organization}, {inquiry.state}, '
+               f'{size}, {inquiry.get_return_type_display()}')
+    lines = [
+        f'{inquiry.name} asked about tax return preparation on dynamitemanagement.com/hoa-taxes/.',
+        '',
+        f'Who:            {inquiry.get_who_display()}',
+        f'Organization:   {inquiry.organization}',
+        f'State:          {inquiry.state}',
+        f'Associations:   {count}',
+        f'Units:          {inquiry.units or "not given"}',
+        f'Return:         {inquiry.get_return_type_display()}',
+        f'State return:   {"yes, wants it" if inquiry.state_return else "not asked for"}',
+        f'Tax year ends:  {inquiry.get_year_end_display()}',
+        f'Behind:         {inquiry.get_behind_display()}',
+        '',
+        f'Name:   {inquiry.name}',
+        f'Email:  {inquiry.email}',
+        f'Phone:  {inquiry.phone or "not given"}',
+    ]
+    if inquiry.notes:
+        lines += ['', 'Notes:', inquiry.notes]
+    lines += [
+        '',
+        'Reply to this email to answer them directly.',
+        'Record: ' + request.build_absolute_uri(reverse('admin:core_taxinquiry_change', args=[inquiry.pk])),
+    ]
+    try:
+        EmailMessage(
+            subject=subject[:200],
+            body='\n'.join(lines),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=settings.QUOTE_NOTIFY_EMAILS,
+            reply_to=[inquiry.email],
+            connection=get_connection(timeout=10),
+        ).send(fail_silently=False)
+    except Exception:  # noqa: BLE001 -- the request is saved; never lose it over a mail error
+        logger.exception('Could not email tax return request %s', inquiry.reference)
+
+
+def _tax_crm_message(inquiry):
+    """The request as one plain message for the Leads pipeline in HOA Fiscal."""
+    parts = [
+        f'Tax return request {inquiry.reference} from /hoa-taxes/.',
+        f'{inquiry.get_who_display()}: {inquiry.organization} ({inquiry.state}).',
+        f'Associations: {inquiry.associations or 1}. Units: {inquiry.units or "not given"}.',
+        f'Return: {inquiry.get_return_type_display()}. State return: {"yes" if inquiry.state_return else "no"}.',
+        f'Tax year ends: {inquiry.get_year_end_display()}. Behind: {inquiry.get_behind_display()}.',
+    ]
+    if inquiry.notes:
+        parts.append(inquiry.notes)
+    return '\n'.join(parts)
+
+
+@check_honeypot
 def hoa_taxes(request):
     """
-    View for the HOA Taxes page
+    HOA tax preparation page, with the tax return request form at #tax-request.
     """
-    return render(request, 'core/hoa_taxes.html')
+    errors = []
+    sent = request.GET.get('sent') == '1'
+    initial = {}
+
+    if request.method == 'POST':
+        form = TaxInquiryForm(request.POST)
+        if _form_sent_too_fast(request, TAX_SALT):
+            errors.append('That went through faster than we expected. Please check your details and send again.')
+        elif not turnstile_passed(request):
+            errors.append("We couldn't confirm you're not a robot. Please try sending the form again.")
+        elif form.is_valid():
+            data = form.cleaned_data
+            inquiry = TaxInquiry.objects.create(
+                who=data['who'],
+                organization=_one_line(data['organization']),
+                state=data['state'],
+                associations=data['associations'] or 1,
+                units=data['units'],
+                return_type=data['return_type'] or 'unsure',
+                year_end=data['year_end'] or 'unsure',
+                behind=data['behind'] or 'unsure',
+                state_return=data['state_return'],
+                name=_one_line(data['name']),
+                email=data['email'],
+                phone=_one_line(data['phone']),
+                notes=data['notes'],
+            )
+            _notify_tax_inquiry(request, inquiry)
+            record_lead(request, 'tax')
+            first, _, last = inquiry.name.partition(' ')
+            crm.send_contact(first, last, inquiry.email, inquiry.phone, _tax_crm_message(inquiry), request)
+            return redirect(reverse('core:hoa_taxes') + '?sent=1#tax-request')
+        else:
+            for field_errors in form.errors.values():
+                errors.extend(field_errors)
+        fields = ('who', 'organization', 'state', 'associations', 'units', 'return_type',
+                  'year_end', 'behind', 'name', 'email', 'phone')
+        initial = {f: _one_line(request.POST.get(f, ''))[:200] for f in fields}
+        initial['notes'] = str(request.POST.get('notes', ''))[:3000]
+        initial['state_return'] = bool(request.POST.get('state_return'))
+
+    return render(request, 'core/hoa_taxes.html', {
+        'sent': sent,
+        'errors': errors,
+        'initial': initial,
+        'states': US_STATES,
+        'who_choices': TaxInquiry.WHO_CHOICES,
+        'return_choices': TaxInquiry.RETURN_CHOICES,
+        'year_end_choices': TaxInquiry.YEAR_END_CHOICES,
+        'behind_choices': TaxInquiry.BEHIND_CHOICES,
+        'started': signing.dumps(time.time(), salt=TAX_SALT),
+        'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+    })
 
 def hoa_management_company(request):
     """

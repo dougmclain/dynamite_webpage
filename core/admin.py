@@ -1,7 +1,7 @@
 from django.contrib import admin, messages
 
 from . import crm
-from .models import QuoteAddOn, QuotePlan, QuotePriceBand, QuoteRequest
+from .models import QuoteAddOn, QuotePlan, QuotePriceBand, QuoteRequest, TaxInquiry
 
 
 class QuotePriceBandInline(admin.TabularInline):
@@ -94,3 +94,25 @@ class QuoteRequestAdmin(admin.ModelAdmin):
         if failed:
             self.message_user(request, f"{failed} could not be sent. Check the logs and try again.",
                               level=messages.ERROR)
+
+
+@admin.register(TaxInquiry)
+class TaxInquiryAdmin(admin.ModelAdmin):
+    """Every request sent from the form on /hoa-taxes/. Set the status as it moves."""
+
+    list_display = ("reference", "created", "organization", "who", "state", "associations",
+                    "return_type", "behind", "name", "phone", "status")
+    list_editable = ("status",)
+    list_filter = ("status", "who", "return_type", "behind", "state")
+    search_fields = ("organization", "name", "email", "phone")
+    date_hierarchy = "created"
+    readonly_fields = ("created",)
+    fieldsets = (
+        ("Follow-up", {"fields": ("status", "staff_notes")}),
+        ("Who asked", {"fields": ("name", "email", "phone", "who", "organization", "notes")}),
+        ("What they asked for", {"fields": ("created", "state", "associations", "units", "return_type",
+                                            "state_return", "year_end", "behind")}),
+    )
+
+    def has_add_permission(self, request):
+        return False
