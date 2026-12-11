@@ -1,6 +1,6 @@
 from django import forms
 
-from .models import QuotePlan, QuoteRequest
+from .models import QuotePlan, QuoteRequest, TaxInquiry
 from .quotes import US_STATES
 
 
@@ -42,4 +42,39 @@ class QuoteRequestForm(forms.Form):
     association_name = forms.CharField(
         max_length=160, error_messages={"required": "Enter your association's name."}
     )
+    notes = forms.CharField(widget=forms.Textarea, required=False, max_length=3000)
+
+
+class TaxInquiryForm(forms.Form):
+    """The tax return request form on /hoa-taxes/."""
+
+    who = forms.ChoiceField(
+        choices=TaxInquiry.WHO_CHOICES,
+        error_messages={"required": "Tell us who is asking.", "invalid_choice": "Tell us who is asking."},
+    )
+    organization = forms.CharField(
+        max_length=160, error_messages={"required": "Enter the association's or company's name."}
+    )
+    state = forms.ChoiceField(
+        choices=[("", "Select a state")] + US_STATES,
+        error_messages={"required": "Select the state.", "invalid_choice": "Select the state."},
+    )
+    associations = forms.IntegerField(
+        min_value=1, max_value=5000, required=False,
+        error_messages={"invalid": "Enter how many associations.", "min_value": "Enter how many associations."},
+    )
+    units = forms.IntegerField(
+        min_value=1, max_value=100000, required=False,
+        error_messages={"invalid": "Enter the number of units or homes.",
+                        "min_value": "Enter the number of units or homes."},
+    )
+    return_type = forms.ChoiceField(choices=TaxInquiry.RETURN_CHOICES, required=False)
+    year_end = forms.ChoiceField(choices=TaxInquiry.YEAR_END_CHOICES, required=False)
+    behind = forms.ChoiceField(choices=TaxInquiry.BEHIND_CHOICES, required=False)
+    state_return = forms.BooleanField(required=False)
+
+    name = forms.CharField(max_length=120, error_messages={"required": "Enter your name."})
+    email = forms.EmailField(error_messages={"required": "Enter your email address.",
+                                             "invalid": "Enter a valid email address."})
+    phone = forms.CharField(max_length=30, required=False)
     notes = forms.CharField(widget=forms.Textarea, required=False, max_length=3000)

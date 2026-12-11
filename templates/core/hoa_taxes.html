@@ -1,13 +1,14 @@
 {% extends 'base.html' %}
 {% load static %}
+{% load honeypot %}
 
-{% block title %}HOA Tax Preparation: Form 1120-H for $175, Any State | Dynamite Management{% endblock %}
-{% block meta_description %}Dynamite Management prepares your HOA's federal Form 1120-H for $175 flat, any state. State return $100 more. Included on the HOA Fiscal Managed plan.{% endblock %}
-{% block og_title %}HOA Tax Preparation: Form 1120-H for $175, Any State{% endblock %}
-{% block og_description %}Dynamite Management prepares your HOA's federal Form 1120-H for $175 flat, any state. State return $100 more. Included on the HOA Fiscal Managed plan.{% endblock %}
-{% block twitter_title %}HOA Tax Preparation: Form 1120-H for $175, Any State{% endblock %}
-{% block twitter_description %}Dynamite Management prepares your HOA's federal Form 1120-H for $175 flat, any state. State return $100 more. Included on the HOA Fiscal Managed plan.{% endblock %}
-{% block extra_css %}<link href="{% static 'css/hoa_taxes.css' %}" rel="stylesheet">{% endblock %}
+{% block title %}HOA Tax Return Preparation, 2027 Season: Form 1120-H $175 | Dynamite Management{% endblock %}
+{% block meta_description %}Dynamite Management prepares your HOA's Form 1120-H for $175 flat, any state. Form 1120 $450, state return $100. 2027 deadlines and portfolio filing for management companies.{% endblock %}
+{% block og_title %}HOA Tax Return Preparation, 2027 Season: Form 1120-H $175{% endblock %}
+{% block og_description %}Dynamite Management prepares your HOA's Form 1120-H for $175 flat, any state. Form 1120 $450, state return $100. 2027 deadlines and portfolio filing for management companies.{% endblock %}
+{% block twitter_title %}HOA Tax Return Preparation, 2027 Season: Form 1120-H $175{% endblock %}
+{% block twitter_description %}Dynamite Management prepares your HOA's Form 1120-H for $175 flat, any state. Form 1120 $450, state return $100. 2027 deadlines and portfolio filing for management companies.{% endblock %}
+{% block extra_css %}<link href="{% static 'css/blog.css' %}" rel="stylesheet"><link href="{% static 'css/hoa_taxes.css' %}" rel="stylesheet">{% endblock %}
 {% block jsonld %}
 <script type="application/ld+json">
 [
@@ -16,7 +17,7 @@
     "@type": "Service",
     "name": "HOA Tax Preparation — Form 1120-H",
     "serviceType": "Tax return preparation",
-    "description": "Preparation of federal Form 1120-H for homeowners and condominium associations from the association's ledger and year-end statements, $175 flat in any state, with state returns prepared for $100 where one is owed.",
+    "description": "Preparation of federal Form 1120-H for homeowners and condominium associations from the association's ledger and year-end statements, $175 flat in any state, Form 1120 for $450, and state returns where one is owed. Portfolio filing for management companies.",
     "url": "https://dynamitemanagement.com/hoa-taxes/",
     "provider": {
       "@type": "Organization",
@@ -37,6 +38,14 @@
         "name": "Federal Form 1120-H preparation",
         "description": "Preparation of the association's federal Form 1120-H, any state, any size association.",
         "price": "175",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
+      },
+      {
+        "@type": "Offer",
+        "name": "Federal Form 1120 preparation",
+        "description": "Preparation of the association's federal Form 1120, for an association that does not qualify for Form 1120-H or for which Form 1120 is the better result.",
+        "price": "450",
         "priceCurrency": "USD",
         "availability": "https://schema.org/InStock"
       },
@@ -75,7 +84,7 @@
         "name": "How much does HOA tax preparation cost?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Dynamite Management charges $175 flat for federal Form 1120-H preparation, any state, any size association, and $100 more for a state return where one is owed. There is no hourly billing and no per-schedule add-on. The return is included at no extra charge on the HOA Fiscal Managed plan. A Form 1120 for an association that does not qualify or does not elect is quoted separately."
+          "text": "Form 1120-H preparation is $175 flat, any state, any size association, and a state return is $100 more where one is owed. A Form 1120 is $450. There is no hourly billing and no per-schedule add-on. The return is included at no extra charge on the HOA Fiscal Managed plan. Management companies get one engagement for the whole portfolio and are quoted for it."
         }
       },
       {
@@ -83,7 +92,7 @@
         "name": "When is Form 1120-H due?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "For a calendar-year association, April 15 — the 15th day of the 4th month after year end. An association with a fiscal year ending June 30 files by the 15th day of the 3rd month, September 15. Any other fiscal year is the 15th day of the 4th month after year end. If the date lands on a weekend or legal holiday, the next business day works. Form 7004 buys an automatic six-month extension of time to file, not to pay."
+          "text": "For a calendar-year association, April 15, the 15th day of the 4th month after year end. For 2026 returns that is Thursday, April 15, 2027, or Friday, October 15, 2027 with an extension. An association with a fiscal year ending June 30 files by the 15th day of the 3rd month, September 15. Any other fiscal year is the 15th day of the 4th month after year end. If the date lands on a weekend or legal holiday, the next business day works. Form 7004 buys an automatic six-month extension of time to file, not to pay."
         }
       },
       {
@@ -112,6 +121,22 @@
       },
       {
         "@type": "Question",
+        "name": "Should our HOA file Form 1120-H or Form 1120?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Most residential associations should file Form 1120-H. It excludes assessments from income and taxes the rest at 30% after a $100 deduction, on a two-page return. Form 1120 taxes income at 21% but is a full corporate return, and keeping assessments out of income there depends on Revenue Ruling 70-604 and the Section 277 limits. When an association has large nonmember income, Form 1120 can come out lower, and we run both before filing."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do you prepare returns for management companies with many associations?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. A management company sends one list and one batch of year-end statements for every association it manages. Each association gets its own return and engagement letter, grouped by company, with every fiscal year end and extension tracked. Send the list through the form on this page for a portfolio quote."
+        }
+      },
+      {
+        "@type": "Question",
         "name": "Do you prepare taxes for associations outside Washington?",
         "acceptedAnswer": {
           "@type": "Answer",
@@ -128,7 +153,7 @@
 <!-- Header -->
 <div class="location-header py-3">
     <div class="container-fluid px-4">
-        <h1 class="location-main-title">HOA Tax Preparation: Form 1120-H for $175</h1>
+        <h1 class="location-main-title">HOA Tax Preparation for the 2027 Season: Form 1120-H for $175</h1>
     </div>
 </div>
 
@@ -138,11 +163,12 @@
         <div class="row align-items-stretch">
             <div class="col-lg-6 col-md-12 order-2 order-lg-1 mb-4 mb-lg-0">
                 <div class="process-box h-100 blog-content tax-copy">
-                    <p>Your association is a corporation, and corporations file tax returns. Most homeowners and condominium associations file federal Form 1120-H, a two-page return that excludes assessments from income and taxes what is left — usually just interest on the bank balances. Dynamite Management prepares that return for $175 flat, in any state, for self-managed associations and for boards paying a CPA several times that for the same two pages.</p>
+                    <p>Your association is a corporation, and corporations file tax returns. Most homeowners and condominium associations file federal Form 1120-H, a two-page return that excludes assessments from income and taxes what is left — usually just interest on the bank balances. Dynamite Management prepares that return for $175 flat, in any state, for self-managed associations, for management companies with a whole portfolio, and for boards paying several times that for the same two pages.</p>
 <p>You send the year-end statements. We prepare the return from the ledger, and you get back a completed Form 1120-H ready for an officer to sign, plus a one-page memo the treasurer can read out at a board meeting.</p>
-                    <div class="tax-price-block"><p>$175 federal Form 1120-H · +$100 state return where one is owed · included on the <a href="https://www.hoafiscal.com/plans/">HOA Fiscal Managed plan</a></p></div>
-                    <div class="contact-cta mt-4">
-                        <a href="{% url 'core:contact' %}" class="btn btn-primary cta-button">Get on the December list</a>
+                    <div class="tax-price-block"><p>$175 federal Form 1120-H · $450 Form 1120 · +$100 state return where one is owed · included on the <a href="https://www.hoafiscal.com/plans/">HOA Fiscal Managed plan</a></p></div>
+                    <div class="contact-cta mt-4 d-flex flex-wrap gap-3 align-items-center">
+                        <a href="#tax-request" class="btn btn-primary cta-button">Request your 2026 return</a>
+                        <a href="#portfolio" class="tax-secondary-link">Managing several associations?</a>
                     </div>
                 </div>
             </div>
@@ -183,6 +209,51 @@
                             <div class="tax-step-text"><p>Some boards discover at a transition that a return was never filed when a treasurer resigned. A missed year can still go on Form 1120-H for 12 months after its due date, including extensions — after that it cannot, and the year becomes a Form 1120. See &ldquo;Behind on filings?&rdquo; below.</p></div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2027 tax season calendar -->
+<section class="py-5" id="tax-calendar">
+    <div class="container-fluid px-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-md-12">
+                <div class="blog-content tax-copy">
+                    <h2 class="section-title mb-3">The 2027 tax season calendar</h2>
+                    <p>For a calendar-year association, the 2026 return is filed in 2027. These are the dates that matter.</p>
+<table>
+<thead>
+<tr>
+<th>When</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>December 2026</td>
+<td>Engagement letters go out. The board approves the engagement and one officer signs.</td>
+</tr>
+<tr>
+<td>Early February 2027</td>
+<td>Banks send Forms 1099-INT for 2026 interest. Year-end statements should be closed and sent to us by now.</td>
+</tr>
+<tr>
+<td>Thursday, April 15, 2027</td>
+<td>2026 Form 1120-H due for calendar-year associations, or Form 7004 filed for the extension. Also the last day for a missed 2025 return to go on Form 1120-H, if no extension was filed for it.</td>
+</tr>
+<tr>
+<td>Wednesday, September 15, 2027</td>
+<td>Return due for associations whose fiscal year ends June 30, 2027.</td>
+</tr>
+<tr>
+<td>Friday, October 15, 2027</td>
+<td>Extended due date for calendar-year 2026 returns.</td>
+</tr>
+</tbody>
+</table>
+<p>Fiscal years that end in another month follow the same rule: the 15th day of the 4th month after year end. State due dates differ; see the state table below.</p>
                 </div>
             </div>
         </div>
@@ -256,11 +327,11 @@
                             <div class="tax-step-number">4</div>
                             <div class="tax-step-icon"><i class="fa-solid fa-paper-plane"></i></div>
                             <h3 class="tax-step-title">Review and filing (a week, mostly waiting on you)</h3>
-                            <div class="tax-step-text text-start"><p>You get the draft return, the cover memo, and a note on anything the board should know. An officer signs. We file, and you get the filed copy and the acknowledgment. From signature to acknowledgment is usually a few days.</p></div>
+                            <div class="tax-step-text text-start"><p>You get the draft return, the cover memo, and a note on anything the board should know. An officer signs and the return goes to the IRS, with instructions for exactly where and how. We track the filing and keep the filed copy on record, so next year starts with this year&rsquo;s numbers already in place.</p></div>
                         </div>
                     </div>
                 </div>
-                <div class="tax-callout mt-3"><p><strong>Start the season early.</strong> We open engagement letters in December and want year-end statements by the end of January. Associations that come to us in April get filed, but they get filed on an extension. <a href="{% url 'core:contact' %}">Contact us</a> to get on the list.</p></div>
+                <div class="tax-callout mt-3"><p><strong>Start the season early.</strong> We open engagement letters in December and want year-end statements by the end of January. Associations that come to us in April get filed, but they get filed on an extension. <a href="#tax-request">Send a request</a> to get on the list.</p></div>
             </div>
         </div>
     </div>
@@ -287,8 +358,16 @@
 <td>$175 flat</td>
 </tr>
 <tr>
+<td>Federal Form 1120, where it applies</td>
+<td>$450 flat</td>
+</tr>
+<tr>
 <td>State return, where the association owes one</td>
 <td>+$100 flat</td>
+</tr>
+<tr>
+<td>Management company portfolio</td>
+<td><a href="#portfolio">Quoted for the portfolio</a></td>
 </tr>
 <tr>
 <td>HOA Fiscal Managed plan</td>
@@ -296,7 +375,7 @@
 </tr>
 </tbody>
 </table>
-<p>Two things are not in that price. If the association does not qualify for Section 528 or the board decides not to elect, the return is a Form 1120, which is a real corporate return with a balance sheet and reconciliations — we quote that separately. Amended prior-year returns are also quoted separately. A missed year that is still inside the 12-month window for the 1120-H election is $175, same as any other year; a year outside that window can no longer be filed on Form 1120-H and is quoted as a Form 1120.</p>
+<p>If the association does not qualify for Section 528, or Form 1120 gives the better result, the return is a Form 1120, a real corporate return with a balance sheet and reconciliations, for $450. Amended prior-year returns are quoted separately. A missed year that is still inside the 12-month window for the 1120-H election is $175, same as any other year; a year outside that window can no longer be filed on Form 1120-H and is prepared as a Form 1120.</p>
                 </div>
             </div>
             <div class="col-lg-5 col-md-12 mb-4">
@@ -353,7 +432,7 @@
         <div class="row justify-content-center">
             <div class="col-lg-10 col-md-12">
                 <div class="blog-content tax-copy">
-                    <h2 class="section-title mb-3">1120-H or 1120?</h2>
+                    <h2 class="section-title mb-3" id="form-1120h-or-1120">1120-H or 1120?</h2>
                     <p>Form 1120-H is not automatic. It is an election an association qualifies for and then claims, one year at a time. Three tests decide whether the association qualifies, and the IRS states them in these words:</p>
 <blockquote>
 <p>At least 60% of the association&rsquo;s gross income for the tax year must consist of exempt function income.</p>
@@ -364,6 +443,45 @@
 <p>Exempt function income is the assessment revenue: &ldquo;membership dues, fees, or assessments from (a) owners of condominium housing units; (b) owners of real property in the case of a residential real estate management association; or (c) owners of timeshare rights to use, or timeshare ownership interests in, real property in the case of a timeshare association.&rdquo; The association also has to be residential in character — a condominium management association is one caring for a project &ldquo;substantially all of whose units are homes for individuals,&rdquo; and a residential real estate management association one caring for a development &ldquo;substantially all of whose lots or buildings are homes for individuals.&rdquo;</p>
 <p>Qualifying income is taxed at &ldquo;a flat rate of 30% for condominium management associations and residential real estate management associations,&rdquo; and 32% for timeshare associations, after a $100 specific deduction. The election &ldquo;is made separately for each tax year and must generally be made by the due date, including extensions, of the income tax return,&rdquo; and &ldquo;if the association does not elect to use Form 1120-H, it must file the applicable income tax return, for example, Form 1120, U.S. Corporation Income Tax Return.&rdquo;</p>
 <p>For nearly every self-managed residential association, 1120-H is the right answer, and the entire taxable amount on the return is interest earned on reserve and operating balances. The risk on this return is not the tax. It is the missed election. The instructions give an association an automatic 12-month extension to make the Section 528 election, &ldquo;provided corrective action is taken within 12 months of the due date (including extension) of the return&rdquo; (Regulations section 301.9100-2). Past that window the year can no longer be filed on Form 1120-H at all; it has to go on Form 1120, where assessments are not excluded by Section 528. For the line-by-line version, HOA Fiscal publishes <a href="https://www.hoafiscal.com/blog/form-1120-h-instructions/">Form 1120-H instructions for treasurers</a>.</p>
+<p>The two returns side by side:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Form 1120-H</th>
+<th>Form 1120</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Who can file it</td>
+<td>Associations that pass the 60% income, 90% expense and residential tests, by election each year</td>
+<td>Any association, and the only choice for one that fails the tests or misses the election window</td>
+</tr>
+<tr>
+<td>Assessments</td>
+<td>Excluded as exempt function income</td>
+<td>Kept out of income only by applying excess assessments to next year or refunding them (Revenue Ruling 70-604), with member expenses limited to member income (Section 277)</td>
+</tr>
+<tr>
+<td>Tax rate</td>
+<td>30% flat (32% for timeshare associations) after a $100 specific deduction</td>
+<td>21% flat corporate rate</td>
+</tr>
+<tr>
+<td>The return</td>
+<td>Two pages</td>
+<td>Full corporate return with a balance sheet and book-to-tax reconciliations</td>
+</tr>
+<tr>
+<td>Price</td>
+<td>$175</td>
+<td>$450</td>
+</tr>
+</tbody>
+</table>
+<p>For an association whose only nonmember income is reserve interest, the lower 21% rate rarely makes up for the extra work and the risk in the Form 1120 rules, so 1120-H wins. When an association has large nonmember income, such as a cell-tower lease or regular amenity rentals, Form 1120 can come out lower. In that case we run both and tell the board which one we recommend before anything is filed.</p>
+
                 </div>
             </div>
         </div>
@@ -445,7 +563,163 @@
 <p>The financial exposure is usually small, and the IRS instructions are the reason: the failure-to-file penalty runs at 5% of <em>unpaid tax</em> per month to a 25% maximum, and the minimum penalty on a return over 60 days late is capped at &ldquo;the smaller of the tax due or $525.&rdquo; An association whose only nonexempt income was reserve interest owes little tax, so it owes little penalty. That is a statement about arithmetic, not a promise about your association — a year with a large clubhouse rental, a settlement, or nonmember revenue can look very different, and we will tell you before we file.</p>
 <p>A year more than 12 months past its due date cannot be filed on Form 1120-H. It has to be prepared on Form 1120, the full corporate return, where assessments are not excluded from income by Section 528 — a different return with a different result, which we quote separately after looking at the years involved. We do not promise a Form 1120-H for a year that is past its window, and you should be wary of anyone who does.</p>
 <p>The IRS also offers <a href="https://www.irs.gov/payments/penalty-relief-due-to-first-time-abate-or-other-administrative-waiver">First Time Abate</a> relief for a first slip, but it requires the same return to have been &ldquo;timely filed for the prior three years&rdquo; — which is precisely why it rarely rescues an association that has never filed at all. Getting current is what fixes it.</p>
-<p>If you think a year was missed, tell us now. The 12-month window is the difference between a $175 return and a corporate return.</p>
+<p>If you think a year was missed, <a href="#tax-request">tell us now</a>. For calendar-year associations, a missed 2025 return has until April 15, 2027 (October 15, 2027 if an extension was filed) to go on Form 1120-H. The 12-month window is the difference between a $175 return and a corporate return.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Management companies -->
+<section class="tax-process-section py-5" id="portfolio">
+    <div class="container-fluid px-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-md-12">
+                <div class="blog-content tax-copy">
+                    <h2 class="section-title mb-3">For management companies: the whole portfolio at once</h2>
+                    <p>A management company with dozens or hundreds of associations does not need a tax preparer for each one. It needs one place that takes the whole list, keeps every fiscal year end and extension straight, and sends back returns the boards can sign without a meeting about it.</p>
+<ul>
+<li><strong>One list to start.</strong> Send association names, states, fiscal year ends, and which ones filed Form 1120 or 1120-H last year. A spreadsheet is fine.</li>
+<li><strong>One batch of statements.</strong> Year-end trial balances or income statements and balance sheets exported from your accounting system, plus the 1099-INTs.</li>
+<li><strong>One packet of engagement letters,</strong> one letter per association, grouped by company, so the boards sign once and you are not chasing signatures for months.</li>
+<li><strong>Every return checked the same way.</strong> The qualification tests are run for each association each year, and each board gets the same short memo.</li>
+<li><strong>Your client relationship stays yours.</strong> We work through you, and you decide how the boards hear from us.</li>
+</ul>
+<p>The per-return prices above apply, and a portfolio is quoted as a whole before any work begins. <a href="#tax-request">Send the size of the portfolio</a> and we will reply with a quote and an engagement packet.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Who prepares the return -->
+<section class="py-5 bg-light">
+    <div class="container-fluid px-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-md-12">
+                <aside class="blog-author-box tax-preparer-box" aria-label="Who prepares your return">
+                    <div class="blog-author-box__avatar" aria-hidden="true">
+                        <img src="{% static 'images/doug-profile.jpg' %}" alt="" loading="lazy">
+                    </div>
+                    <div class="blog-author-box__body">
+                        <div class="blog-author-box__eyebrow">Who prepares your return</div>
+                        <h2 class="blog-author-box__name"><a href="{% url 'core:about' %}#doug-mclain">Doug McLain, Dynamite Management</a></h2>
+                        <p class="blog-author-box__bio">
+                            Your return is prepared by Dynamite Management. The work is led by Doug McLain, who has audited association
+                            financial statements since 2011, has provided audit, management and tax services to associations for more than 20 years,
+                            and is a co-author of
+                            <a href="https://www.amazon.com/Trade-HOA-Stress-Success-Managing/dp/0692354166" target="_blank" rel="noopener"><em>Trade HOA Stress for Success</em></a>,
+                            a board of directors&rsquo; guide to running an association.
+                        </p>
+                        <p class="blog-author-box__bio mb-0">
+                            Read about us in the book? <a href="https://hoataxhelp.com/" target="_blank" rel="noopener">HOA Tax Help</a>, the tax return service the book points to,
+                            is the same team, from the makers of <a href="https://www.hoafiscal.com/" target="_blank" rel="noopener">HOA Fiscal</a>.
+                            Existing clients can sign in at hoataxhelp.com to send statements; the request form below reaches the same people.
+                        </p>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tax return request form -->
+<section class="py-5" id="tax-request">
+    <div class="container-fluid px-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-12">
+                <div class="tax-form-box">
+                    <h2 class="section-title mb-2">Request your 2026 return</h2>
+                    <p class="mb-4">Tell us about the association, or the portfolio, and we will reply within one business day with the fee and an engagement letter. Nothing is owed until the letter is signed.</p>
+                    {% if sent %}
+                    <div class="alert alert-success" role="status">Thank you. Your request is in, and we will reply within one business day. If anything is urgent, call (888) 575-0563.</div>
+                    {% endif %}
+                    {% if errors %}
+                    <div class="alert alert-danger" role="alert"><ul class="mb-0">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>
+                    {% endif %}
+                    <form method="post" action="{% url 'core:hoa_taxes' %}#tax-request" id="taxRequestForm">
+                        {% csrf_token %}
+                        {% render_honeypot_field %}
+                        <input type="hidden" name="started" value="{{ started }}">
+                        <fieldset class="mb-3">
+                            <legend class="form-label fs-6">I am a *</legend>
+                            {% for value, label in who_choices %}
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="who" id="who_{{ value }}" value="{{ value }}" required {% if initial.who == value or not initial.who and forloop.first %}checked{% endif %}>
+                                <label class="form-check-label" for="who_{{ value }}">{{ label }}</label>
+                            </div>
+                            {% endfor %}
+                        </fieldset>
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="taxOrganization" class="form-label">Association or company name *</label>
+                                <input type="text" class="form-control" id="taxOrganization" name="organization" maxlength="160" required value="{{ initial.organization|default:'' }}">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="taxState" class="form-label">State *</label>
+                                <select class="form-select" id="taxState" name="state" required>
+                                    <option value="">Select a state</option>
+                                    {% for code, name in states %}<option value="{{ code }}"{% if initial.state == code %} selected{% endif %}>{{ name }}</option>{% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="taxAssociations" class="form-label">How many associations?</label>
+                                <input type="number" class="form-control" id="taxAssociations" name="associations" min="1" max="5000" value="{{ initial.associations|default:'1' }}">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="taxUnits" class="form-label">Units or homes <span class="text-muted">(one association)</span></label>
+                                <input type="number" class="form-control" id="taxUnits" name="units" min="1" max="100000" value="{{ initial.units|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="taxReturn" class="form-label">Return</label>
+                                <select class="form-select" id="taxReturn" name="return_type">
+                                    {% for value, label in return_choices %}<option value="{{ value }}"{% if initial.return_type == value or not initial.return_type and value == 'unsure' %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="taxYearEnd" class="form-label">Tax year ends</label>
+                                <select class="form-select" id="taxYearEnd" name="year_end">
+                                    {% for value, label in year_end_choices %}<option value="{{ value }}"{% if initial.year_end == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="taxBehind" class="form-label">Behind on filings?</label>
+                                <select class="form-select" id="taxBehind" name="behind">
+                                    {% for value, label in behind_choices %}<option value="{{ value }}"{% if initial.behind == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="state_return" id="taxStateReturn" value="1"{% if initial.state_return %} checked{% endif %}>
+                            <label class="form-check-label" for="taxStateReturn">We also need the state return</label>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="taxName" class="form-label">Your name *</label>
+                                <input type="text" class="form-control" id="taxName" name="name" maxlength="120" required autocomplete="name" value="{{ initial.name|default:'' }}">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="taxEmail" class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="taxEmail" name="email" required autocomplete="email" value="{{ initial.email|default:'' }}">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="taxPhone" class="form-label">Phone</label>
+                                <input type="tel" class="form-control" id="taxPhone" name="phone" maxlength="30" autocomplete="tel" value="{{ initial.phone|default:'' }}">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="taxNotes" class="form-label">Anything we should know?</label>
+                            <textarea class="form-control" id="taxNotes" name="notes" rows="4" maxlength="3000" placeholder="For example: reserve CD interest, a cell-tower lease, a year that was missed, or the list of associations">{{ initial.notes|default:'' }}</textarea>
+                        </div>
+                        {% if turnstile_site_key %}
+                        <div class="mb-3"><div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="light"></div></div>
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary cta-button">Send my request</button>
+                    </form>
                 </div>
             </div>
         </div>
@@ -480,7 +754,7 @@
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#taxFaqCollapse3" aria-expanded="false" aria-controls="taxFaqCollapse3">How much does HOA tax preparation cost?</button>
                         </h3>
                         <div id="taxFaqCollapse3" class="accordion-collapse collapse" aria-labelledby="taxFaqHeading3" data-bs-parent="#taxFaqAccordion">
-                            <div class="accordion-body"><p>Dynamite Management charges $175 flat for federal Form 1120-H preparation, any state, any size association, and $100 more for a state return where one is owed. There is no hourly billing and no per-schedule add-on. The return is included at no extra charge on the <a href="https://www.hoafiscal.com/plans/">HOA Fiscal Managed plan</a>. A Form 1120 for an association that does not qualify or does not elect is quoted separately.</p></div>
+                            <div class="accordion-body"><p>Form 1120-H preparation is $175 flat, any state, any size association, and a state return is $100 more where one is owed. A Form 1120 is $450. There is no hourly billing and no per-schedule add-on. The return is included at no extra charge on the <a href="https://www.hoafiscal.com/plans/">HOA Fiscal Managed plan</a>. Management companies get one engagement for the whole portfolio and are <a href="#portfolio">quoted for it</a>.</p></div>
                         </div>
                     </div>
                     <div class="accordion-item mb-3 border rounded shadow-sm">
@@ -488,7 +762,7 @@
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#taxFaqCollapse4" aria-expanded="false" aria-controls="taxFaqCollapse4">When is Form 1120-H due?</button>
                         </h3>
                         <div id="taxFaqCollapse4" class="accordion-collapse collapse" aria-labelledby="taxFaqHeading4" data-bs-parent="#taxFaqAccordion">
-                            <div class="accordion-body"><p>For a calendar-year association, April 15 — the 15th day of the 4th month after year end. An association with a fiscal year ending June 30 files by the 15th day of the 3rd month, September 15. Any other fiscal year is the 15th day of the 4th month after year end. If the date lands on a weekend or legal holiday, the next business day works. Form 7004 buys an automatic six-month extension of time to file, not to pay.</p></div>
+                            <div class="accordion-body"><p>For a calendar-year association, April 15, the 15th day of the 4th month after year end. For 2026 returns that is Thursday, April 15, 2027, or Friday, October 15, 2027 with an extension. An association with a fiscal year ending June 30 files by the 15th day of the 3rd month, September 15. Any other fiscal year is the 15th day of the 4th month after year end. If the date lands on a weekend or legal holiday, the next business day works. Form 7004 buys an automatic six-month extension of time to file, not to pay.</p></div>
                         </div>
                     </div>
                     <div class="accordion-item mb-3 border rounded shadow-sm">
@@ -516,6 +790,22 @@
                         </div>
                     </div>
                     <div class="accordion-item mb-3 border rounded shadow-sm">
+                        <h3 class="accordion-header" id="taxFaqHeading9">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#taxFaqCollapse9" aria-expanded="false" aria-controls="taxFaqCollapse9">Should our HOA file Form 1120-H or Form 1120?</button>
+                        </h3>
+                        <div id="taxFaqCollapse9" class="accordion-collapse collapse" aria-labelledby="taxFaqHeading9" data-bs-parent="#taxFaqAccordion">
+                            <div class="accordion-body"><p>Most residential associations should file Form 1120-H. It excludes assessments from income and taxes the rest at 30% after a $100 deduction, on a two-page return. Form 1120 taxes income at 21% but is a full corporate return, and keeping assessments out of income there depends on Revenue Ruling 70-604 and the Section 277 limits. When an association has large nonmember income, Form 1120 can come out lower, and we run both before filing. See <a href="#form-1120h-or-1120">the comparison above</a>.</p></div>
+                        </div>
+                    </div>
+                    <div class="accordion-item mb-3 border rounded shadow-sm">
+                        <h3 class="accordion-header" id="taxFaqHeading10">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#taxFaqCollapse10" aria-expanded="false" aria-controls="taxFaqCollapse10">Do you prepare returns for management companies with many associations?</button>
+                        </h3>
+                        <div id="taxFaqCollapse10" class="accordion-collapse collapse" aria-labelledby="taxFaqHeading10" data-bs-parent="#taxFaqAccordion">
+                            <div class="accordion-body"><p>Yes. A management company sends one list and one batch of year-end statements for every association it manages. Each association gets its own return and engagement letter, grouped by company, with every fiscal year end and extension tracked. <a href="#tax-request">Send the list</a> for a portfolio quote.</p></div>
+                        </div>
+                    </div>
+                    <div class="accordion-item mb-3 border rounded shadow-sm">
                         <h3 class="accordion-header" id="taxFaqHeading8">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#taxFaqCollapse8" aria-expanded="false" aria-controls="taxFaqCollapse8">Do you prepare taxes for associations outside Washington?</button>
                         </h3>
@@ -524,10 +814,13 @@
                         </div>
                     </div>
                 </div>
-                <div class="tax-callout mt-5"><p><strong>Form 1120-H preparation — $175 flat, any state.</strong> Send the year-end statements; get back a signed-ready return, the filed copy for the official records, and a one-page memo for the board. State return $100 more where one is owed, included on the <a href="https://www.hoafiscal.com/plans/">HOA Fiscal Managed plan</a>. Engagement letters go out in December. <a href="{% url 'core:contact' %}">Get in touch</a>.</p></div>
-                <p class="small text-muted mt-4 mb-0">Prices set by Dynamite Management. Deadlines, penalties and eligibility tests from the IRS Instructions for Form 1120-H; state rules from each state's revenue department, as linked above. Last checked September 9, 2026. General information for board members, not tax advice for a particular association.</p>
+                <div class="tax-callout mt-5"><p><strong>Form 1120-H preparation — $175 flat, any state.</strong> Send the year-end statements; get back a signed-ready return, the filed copy for the official records, and a one-page memo for the board. State return $100 more where one is owed, included on the <a href="https://www.hoafiscal.com/plans/">HOA Fiscal Managed plan</a>. Engagement letters go out in December. <a href="#tax-request">Request your return</a>.</p></div>
+                <p class="small text-muted mt-4 mb-0">Prices set by Dynamite Management. Deadlines, penalties and eligibility tests from the IRS Instructions for Form 1120-H; state rules from each state's revenue department, as linked above. Last checked December 11, 2026. General information for board members, not tax advice for a particular association.</p>
             </div>
         </div>
     </div>
 </section>
+{% endblock %}
+{% block extra_js %}
+{% if turnstile_site_key %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}
 {% endblock %}
