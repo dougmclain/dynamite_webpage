@@ -1,0 +1,10 @@
+{% comment %}
+  Tax-season box on blog posts (December 1 to April 15, see blog.views.tax_season).
+  Gives /hoa-taxes/ a contextual in-content link from every post while boards
+  are searching for Form 1120-H help, without editing post bodies in the database.
+{% endcomment %}
+<aside class="tax-season-box mt-4 p-4 rounded border bg-light" aria-labelledby="tax-season-heading">
+    <h2 id="tax-season-heading" class="h5 mb-2">Your association&rsquo;s {{ tax_season.tax_year }} tax return</h2>
+    <p class="mb-2">Almost every HOA and condo association files a federal return each year, usually Form 1120-H. For a calendar-year association, the {{ tax_season.tax_year }} return is due April 15, {{ tax_season.due_year }}.</p>
+    <p class="mb-0">We prepare it for $175 flat, any state. <a href="{% url 'core:hoa_taxes' %}">See HOA tax return preparation</a>.</p>
+</aside>

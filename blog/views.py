@@ -2,10 +2,28 @@ from django.core.paginator import Paginator
 from django.http import Http404, HttpResponsePermanentRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
+from django.utils import timezone
 
 from .models import BlogPost, BlogRedirect, Category, Tag
 
 SITE = "https://dynamitemanagement.com"
+
+
+def tax_season(today=None):
+    """Federal HOA tax season: December 1 through April 15.
+
+    Returns the due year and tax year of the calendar-year Form 1120-H that
+    boards are working on, or None outside the season. Blog posts use it to
+    show a short box linking to /hoa-taxes/ while people are searching.
+    """
+    today = today or timezone.localdate()
+    if today.month == 12:
+        due_year = today.year + 1
+    elif today.month < 4 or (today.month == 4 and today.day <= 15):
+        due_year = today.year
+    else:
+        return None
+    return {"due_year": due_year, "tax_year": due_year - 1}
 
 
 def _paged_canonical(path, page_obj):
@@ -79,6 +97,7 @@ def post_detail(request, slug):
         {
             "post": post,
             "related_posts": related_posts,
+            "tax_season": tax_season(),
         },
     )
 

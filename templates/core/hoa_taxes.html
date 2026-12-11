@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}HOA Tax Preparation: Form 1120-H for $175, Any State | Dynamite Management{% endblock %}
-{% block meta_description %}Dynamite Management prepares your HOA's federal Form 1120-H for $175 flat, any state. State return $100 more. Included on the HOA Fiscal Managed plan.{% endblock %}
-{% block og_title %}HOA Tax Preparation: Form 1120-H for $175, Any State{% endblock %}
-{% block og_description %}Dynamite Management prepares your HOA's federal Form 1120-H for $175 flat, any state. State return $100 more. Included on the HOA Fiscal Managed plan.{% endblock %}
-{% block twitter_title %}HOA Tax Preparation: Form 1120-H for $175, Any State{% endblock %}
-{% block twitter_description %}Dynamite Management prepares your HOA's federal Form 1120-H for $175 flat, any state. State return $100 more. Included on the HOA Fiscal Managed plan.{% endblock %}
+{% block title %}HOA Tax Return Preparation: Form 1120-H for $175 | Dynamite Management{% endblock %}
+{% block meta_description %}We prepare your HOA or condo association's Form 1120-H tax return for $175 flat, any state. State return $100 more. 2026 returns are due April 15, 2027.{% endblock %}
+{% block og_title %}HOA Tax Return Preparation: Form 1120-H for $175, Any State{% endblock %}
+{% block og_description %}We prepare your HOA or condo association's Form 1120-H tax return for $175 flat, any state. State return $100 more. 2026 returns are due April 15, 2027.{% endblock %}
+{% block twitter_title %}HOA Tax Return Preparation: Form 1120-H for $175, Any State{% endblock %}
+{% block twitter_description %}We prepare your HOA or condo association's Form 1120-H tax return for $175 flat, any state. State return $100 more. 2026 returns are due April 15, 2027.{% endblock %}
 {% block extra_css %}<link href="{% static 'css/hoa_taxes.css' %}" rel="stylesheet">{% endblock %}
 {% block jsonld %}
 <script type="application/ld+json">
@@ -14,9 +14,9 @@
   {
     "@context": "https://schema.org",
     "@type": "Service",
-    "name": "HOA Tax Preparation — Form 1120-H",
+    "name": "HOA Tax Return Preparation (Form 1120-H)",
     "serviceType": "Tax return preparation",
-    "description": "Preparation of federal Form 1120-H for homeowners and condominium associations from the association's ledger and year-end statements, $175 flat in any state, with state returns prepared for $100 where one is owed.",
+    "description": "Preparation of the federal Form 1120-H tax return for homeowners and condominium associations from the association's ledger and year-end statements, $175 flat in any state, with state returns prepared for $100 where one is owed. The association signs and mails its own return.",
     "url": "https://dynamitemanagement.com/hoa-taxes/",
     "provider": {
       "@type": "Organization",
@@ -47,6 +47,14 @@
         "price": "100",
         "priceCurrency": "USD",
         "availability": "https://schema.org/InStock"
+      },
+      {
+        "@type": "Offer",
+        "name": "Federal Form 1120 preparation, per year",
+        "description": "Preparation of Form 1120 for a year that cannot go on Form 1120-H, such as a year more than 12 months past its due date.",
+        "price": "450",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock"
       }
     ]
   },
@@ -75,7 +83,7 @@
         "name": "How much does HOA tax preparation cost?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Dynamite Management charges $175 flat for federal Form 1120-H preparation, any state, any size association, and $100 more for a state return where one is owed. There is no hourly billing and no per-schedule add-on. The return is included at no extra charge on the HOA Fiscal Managed plan. A Form 1120 for an association that does not qualify or does not elect is quoted separately."
+          "text": "Dynamite Management charges $175 flat for federal Form 1120-H preparation, any state, any size association, and $100 more for a state return where one is owed. There is no hourly billing and no per-schedule add-on. The return is included at no extra charge on the HOA Fiscal Managed plan. A year that has to go on Form 1120 instead is $450."
         }
       },
       {
@@ -117,6 +125,38 @@
           "@type": "Answer",
           "text": "Yes. Dynamite Management prepares Form 1120-H for associations in every state. The work is administrative and financial and is done remotely — we are not on site, and the price does not change with your location. The state return, if your state requires one, is the same $100 anywhere."
         }
+      },
+      {
+        "@type": "Question",
+        "name": "Who signs and mails the HOA tax return?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "An officer of the association signs the return, and the association mails it. Dynamite Management prepares the return, signs as paid preparer, and tells you where it goes and by when. Mail it so you have proof of the date, such as certified mail, and keep a copy with the association's official records."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can our board prepare Form 1120-H ourselves?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Form 1120-H is two pages and the IRS instructions are short, so a careful treasurer can do it. The parts people get wrong are the two qualification tests, which income counts as exempt function income, and missing the due date. HOA Fiscal publishes line-by-line Form 1120-H instructions for boards that want to do it themselves."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is there software for preparing Form 1120-H?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Not much that is built for a board. Many do-it-yourself tax products don't offer Form 1120-H, and the programs that do are mostly professional preparer packages licensed by the season. For one return a year, a $175 prepared return usually costs less than a license and the time to learn it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is help with IRS notices included?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. The $175 covers preparing the return. If the IRS sends the association a notice later, we can help, and we quote that work before we start it."
+        }
       }
     ]
   }
@@ -128,7 +168,7 @@
 <!-- Header -->
 <div class="location-header py-3">
     <div class="container-fluid px-4">
-        <h1 class="location-main-title">HOA Tax Preparation: Form 1120-H for $175</h1>
+        <h1 class="location-main-title">HOA Tax Return Preparation: Form 1120-H for $175</h1>
     </div>
 </div>
 
@@ -138,8 +178,8 @@
         <div class="row align-items-stretch">
             <div class="col-lg-6 col-md-12 order-2 order-lg-1 mb-4 mb-lg-0">
                 <div class="process-box h-100 blog-content tax-copy">
-                    <p>Your association is a corporation, and corporations file tax returns. Most homeowners and condominium associations file federal Form 1120-H, a two-page return that excludes assessments from income and taxes what is left — usually just interest on the bank balances. Dynamite Management prepares that return for $175 flat, in any state, for self-managed associations and for boards paying a CPA several times that for the same two pages.</p>
-<p>You send the year-end statements. We prepare the return from the ledger, and you get back a completed Form 1120-H ready for an officer to sign, plus a one-page memo the treasurer can read out at a board meeting.</p>
+                    <p><strong>Almost every homeowners or condominium association has to file a federal tax return each year, even with no profit.</strong> Most file Form 1120-H, a two-page return that excludes assessments from income and taxes what is left, usually just interest on the bank balances. For a calendar-year association, the 2026 return is due April 15, 2027.</p>
+<p>Dynamite Management prepares that return for $175 flat, in any state, for self-managed associations, small HOAs, and boards paying a CPA several times that for the same two pages. You send the year-end statements. We prepare the return from the ledger, and you get back a completed Form 1120-H ready for an officer to sign and mail, plus a one-page memo the treasurer can read out at a board meeting.</p>
                     <div class="tax-price-block"><p>$175 federal Form 1120-H · +$100 state return where one is owed · included on the <a href="https://www.hoafiscal.com/plans/">HOA Fiscal Managed plan</a></p></div>
                     <div class="contact-cta mt-4">
                         <a href="{% url 'core:contact' %}" class="btn btn-primary cta-button">Get on the December list</a>
@@ -149,6 +189,54 @@
             <div class="col-lg-6 col-md-12 mb-4 mb-lg-0 order-1 order-lg-2">
                 <div class="process-image-container">
                     <img src="{% static 'images/condo-accounting-financial-data.jpg' %}" alt="Year-end association financial statements ready for Form 1120-H preparation" class="process-image">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Filing requirements at a glance -->
+<section class="py-5">
+    <div class="container-fluid px-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-md-12">
+                <div class="blog-content tax-copy">
+                    <h2 class="section-title mb-3">HOA tax filing requirements at a glance</h2>
+                    <p>The short version for a board that wants to know what it owes and when.</p>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer for most residential associations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Does the HOA have to file?</td>
+<td>Yes, every year. An association is a corporation for federal tax purposes, profit or not.</td>
+</tr>
+<tr>
+<td>Which form?</td>
+<td>Form 1120-H if the association qualifies and elects it; otherwise Form 1120.</td>
+</tr>
+<tr>
+<td>What is taxed?</td>
+<td>Income other than assessments, usually bank and reserve interest, at a flat 30% after a $100 deduction.</td>
+</tr>
+<tr>
+<td>When is the 2026 return due?</td>
+<td>April 15, 2027 for a calendar-year association; October 15, 2027 with a Form 7004 extension.</td>
+</tr>
+<tr>
+<td>Who signs and mails it?</td>
+<td>An officer signs, and the association mails it. We tell you where it goes.</td>
+</tr>
+<tr>
+<td>State return too?</td>
+<td>Depends on the state. See <a href="#state-returns">state returns</a> below.</td>
+</tr>
+</tbody>
+</table>
                 </div>
             </div>
         </div>
@@ -202,13 +290,13 @@
 <li>Classify every dollar as exempt function income or nonexempt income: assessments and member fees on one side; bank and reserve interest, laundry income, clubhouse and amenity rentals to nonmembers, cell-tower and antenna leases, and similar items on the other.</li>
 <li>Allocate expenses to nonexempt income where the law allows, so you are not taxed on gross receipts.</li>
 <li>Apply the $100 specific deduction and compute the tax at the flat 30% rate (32% for timeshare associations).</li>
-<li>Make the Section 528 election by preparing and filing a complete, timely Form 1120-H — the election exists only because the return is filed.</li>
-<li>Track the due date and, if the year-end statements are late, prepare Form 7004 for the automatic extension.</li>
+<li>Prepare a complete Form 1120-H, which is how the association makes the Section 528 election when it files the return on time.</li>
+<li>Track the due date and, if the year-end statements are late, prepare Form 7004 for the association to file for the automatic extension.</li>
 <li>Prepare the state return where the association owes one, for $100 more.</li>
 <li>Return a PDF for the association&rsquo;s official records file, so the return sits with the minutes and the reserve study instead of in a former treasurer&rsquo;s inbox.</li>
 <li>Write a plain-English cover memo — what the association owed, why, and what changed from last year — short enough that the treasurer can read it into the minutes.</li>
 </ul></div>
-                    <div class="section-text"><p>Dynamite signs as paid preparer. An officer of the association signs the return itself. The board decides; we prepare.</p></div>
+                    <div class="section-text"><p>Dynamite signs as paid preparer. An officer of the association signs the return itself, and the association mails it. The board decides; we prepare. IRS notices that arrive after filing are not part of the $175; we quote that work before we start it.</p></div>
                 </div>
             </div>
             <div class="col-lg-6 col-md-12 mb-4 mb-lg-0">
@@ -232,7 +320,7 @@
                             <div class="tax-step-number">1</div>
                             <div class="tax-step-icon"><i class="fa-solid fa-file-signature"></i></div>
                             <h3 class="tax-step-title">Engagement letter (December, 10 minutes)</h3>
-                            <div class="tax-step-text text-start"><p>We send an engagement letter in December, before year-end statements exist. It names the association, the tax year, the fee, and who at the association we deal with. The board approves the engagement — a motion in the minutes is enough — and one officer signs it.</p></div>
+                            <div class="tax-step-text text-start"><p>We send an engagement letter in December, before year-end statements exist. It names the association, the tax year, the fee, and who at the association we deal with. The board approves the engagement — a motion in the minutes is enough — and one officer signs it electronically.</p></div>
                         </div>
                     </div>
                     <div class="col-lg-3 col-md-6 mb-4">
@@ -255,8 +343,8 @@
                         <div class="tax-step-card">
                             <div class="tax-step-number">4</div>
                             <div class="tax-step-icon"><i class="fa-solid fa-paper-plane"></i></div>
-                            <h3 class="tax-step-title">Review and filing (a week, mostly waiting on you)</h3>
-                            <div class="tax-step-text text-start"><p>You get the draft return, the cover memo, and a note on anything the board should know. An officer signs. We file, and you get the filed copy and the acknowledgment. From signature to acknowledgment is usually a few days.</p></div>
+                            <h3 class="tax-step-title">Review, signing and mailing (a week, mostly waiting on you)</h3>
+                            <div class="tax-step-text text-start"><p>You get the finished return, the cover memo, a note on anything the board should know, and the IRS address it goes to. An officer signs, and the association mails it, ideally by certified mail so there is proof of the date. Keep the copy with the official records.</p></div>
                         </div>
                     </div>
                 </div>
@@ -294,9 +382,13 @@
 <td>HOA Fiscal Managed plan</td>
 <td>Included</td>
 </tr>
+<tr>
+<td>Federal Form 1120, for a year that can&rsquo;t go on 1120-H</td>
+<td>$450 per year</td>
+</tr>
 </tbody>
 </table>
-<p>Two things are not in that price. If the association does not qualify for Section 528 or the board decides not to elect, the return is a Form 1120, which is a real corporate return with a balance sheet and reconciliations — we quote that separately. Amended prior-year returns are also quoted separately. A missed year that is still inside the 12-month window for the 1120-H election is $175, same as any other year; a year outside that window can no longer be filed on Form 1120-H and is quoted as a Form 1120.</p>
+<p>If the association does not qualify for Section 528, the board decides not to elect, or a missed year is past the 12-month window, the return is a Form 1120. That is a real corporate return with a balance sheet and reconciliations, so it is $450 per year. A missed year that is still inside the 12-month window for the 1120-H election is $175, same as any other year. Amended prior-year returns and help with IRS notices are quoted before we start.</p>
                 </div>
             </div>
             <div class="col-lg-5 col-md-12 mb-4">
@@ -376,7 +468,7 @@
         <div class="row justify-content-center">
             <div class="col-lg-10 col-md-12">
                 <div class="blog-content tax-copy">
-                    <h2 class="section-title mb-3">State returns</h2>
+                    <h2 class="section-title mb-3" id="state-returns">State returns</h2>
                     <p>Filing federal Form 1120-H does not settle the state question, and the answer is genuinely different from state to state — Florida excuses you outright, Arizona says the opposite in so many words, and Oregon splits the difference. Where a state return is owed, we prepare it for $100.</p>
 <table>
 <thead>
@@ -425,7 +517,7 @@
 </tbody>
 </table>
 <p>Two rows deserve a sentence more. Oregon&rsquo;s own instructions put it plainly — &ldquo;Don&rsquo;t file Form OR-20 if you don&rsquo;t have nonexempt function income for Oregon tax purposes. Only file a copy of your federal Form 1120-H with us&rdquo; — so an Oregon association with nothing but assessments and a checking account sends Oregon a copy and stops. Arizona goes the other way: &ldquo;Homeowners associations that file federal Form 1120-H or federal Form 1120 are not exempt from Arizona income tax. These associations must file an Arizona corporate income tax return on Arizona Form 120 or Arizona Form 120A.&rdquo; An Arizona association that files only the federal return is not finished.</p>
-<p>California is the one to get advice on rather than to read off a table. An association that has been granted California exempt status under R&amp;TC Section 23701t files Form 100 once nonexempt function income passes $100, and Form 199 once average gross receipts pass $50,000. An association that never obtained that status is treated as an ordinary corporation on Form 100, and if it is incorporated it pays &ldquo;minimum franchise tax or measured tax, whichever is greater.&rdquo; Plenty of California associations are in the second category without knowing it.</p>
+<p>California is the one to get advice on rather than to read off a table. An association that has been granted California exempt status under R&amp;TC Section 23701t files Form 100 once nonexempt function income passes $100, and Form 199 once average gross receipts pass $50,000. An association that never obtained that status is treated as an ordinary corporation on Form 100, and if it is incorporated it pays &ldquo;minimum franchise tax or measured tax, whichever is greater.&rdquo; Plenty of California associations are in the second category without knowing it. For a California year that goes on federal Form 1120, the California Form 100 is $200, and reinstating a lost California exemption is $350.</p>
 <p class="small text-muted">Sources: <a href="https://dor.wa.gov/forms-publications/publications-subject/tax-topics/homeowners-associations">Washington DOR — homeowners associations</a>; <a href="https://www.oregon.gov/dor/programs/businesses/pages/corp-nonprofit.aspx">Oregon DOR — nonprofit, co-ops and HOAs</a> and the <a href="https://www.oregon.gov/DOR/forms/FormsPubs/form-or-20-instructions_102-020-1_2025.pdf">2025 Form OR-20 instructions</a>; <a href="https://www.ftb.ca.gov/forms/misc/1028.html">FTB Publication 1028</a>; <a href="https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1302">Florida DOR corporate income tax FAQ</a>; <a href="https://azdor.gov/sites/default/files/document/FORMS_CORPORATE_2025_120_i.pdf">Arizona Form 120 instructions (2025)</a>; <a href="https://comptroller.texas.gov/taxes/exempt/hoa.php">Texas Comptroller — HOA exemption</a> and <a href="https://comptroller.texas.gov/taxes/franchise/">franchise tax</a>; <a href="https://tax.colorado.gov/DR0112Book">Colorado DOR — DR 0112 C corporation filing guide</a>.</p>
 <p>Other states on request, same $100.</p>
                 </div>
@@ -443,9 +535,25 @@
                     <h2 class="section-title mb-3">Behind on filings?</h2>
                     <p>A missed year is not the trouble the board fears — if it is caught in time. A Form 1120-H can be filed up to 12 months after its due date, including extensions (Regulations section 301.9100-2). For a calendar-year association, the 2025 return can still go on Form 1120-H until April 15, 2027, or October 15, 2027 if an extension was filed. Inside that window we prepare the year at the same $175, using that year&rsquo;s statements, and the election is made year by year, so each year is its own return.</p>
 <p>The financial exposure is usually small, and the IRS instructions are the reason: the failure-to-file penalty runs at 5% of <em>unpaid tax</em> per month to a 25% maximum, and the minimum penalty on a return over 60 days late is capped at &ldquo;the smaller of the tax due or $525.&rdquo; An association whose only nonexempt income was reserve interest owes little tax, so it owes little penalty. That is a statement about arithmetic, not a promise about your association — a year with a large clubhouse rental, a settlement, or nonmember revenue can look very different, and we will tell you before we file.</p>
-<p>A year more than 12 months past its due date cannot be filed on Form 1120-H. It has to be prepared on Form 1120, the full corporate return, where assessments are not excluded from income by Section 528 — a different return with a different result, which we quote separately after looking at the years involved. We do not promise a Form 1120-H for a year that is past its window, and you should be wary of anyone who does.</p>
+<p>A year more than 12 months past its due date cannot be filed on Form 1120-H. It has to be prepared on Form 1120, the full corporate return, where assessments are not excluded from income by Section 528. That is a different return with a different result, and it is $450 per year. We do not promise a Form 1120-H for a year that is past its window, and you should be wary of anyone who does.</p>
 <p>The IRS also offers <a href="https://www.irs.gov/payments/penalty-relief-due-to-first-time-abate-or-other-administrative-waiver">First Time Abate</a> relief for a first slip, but it requires the same return to have been &ldquo;timely filed for the prior three years&rdquo; — which is precisely why it rarely rescues an association that has never filed at all. Getting current is what fixes it.</p>
-<p>If you think a year was missed, tell us now. The 12-month window is the difference between a $175 return and a corporate return.</p>
+<p>If you think a year was missed, tell us now. The 12-month window is the difference between a $175 Form 1120-H and a $450 Form 1120. For the penalty side in more detail, see HOA Fiscal&rsquo;s guide to <a href="https://www.hoafiscal.com/blog/hoa-late-tax-return-penalty/">what happens when an HOA files its tax return late</a>.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Software -->
+<section class="py-5">
+    <div class="container-fluid px-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-md-12">
+                <div class="blog-content tax-copy">
+                    <h2 class="section-title mb-3">Looking for 1120-H software or a preparation tool?</h2>
+                    <p>Treasurers who search for Form 1120-H software usually want to do the return themselves, and that is a reasonable choice: the form is two pages and the IRS instructions are short. HOA Fiscal publishes <a href="https://www.hoafiscal.com/blog/form-1120-h-instructions/">line-by-line Form 1120-H instructions</a> for boards that go that way.</p>
+<p>What you won&rsquo;t find much of is software built for it. Many do-it-yourself tax products don&rsquo;t offer Form 1120-H at all, and the programs that do are mostly professional preparer packages licensed by the season. For one return a year, $175 for a prepared return usually costs less than the license and the time to learn it, and it comes with the qualification tests run and a memo for the board.</p>
+<p>If the real problem is books that make the return hard every spring, that is an accounting question. HOA Fiscal keeps the association&rsquo;s ledger, and the return is prepared straight from it; see how it compares in this <a href="https://www.hoafiscal.com/blog/best-hoa-accounting-software/">review of HOA accounting software</a>.</p>
                 </div>
             </div>
         </div>
@@ -480,7 +588,7 @@
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#taxFaqCollapse3" aria-expanded="false" aria-controls="taxFaqCollapse3">How much does HOA tax preparation cost?</button>
                         </h3>
                         <div id="taxFaqCollapse3" class="accordion-collapse collapse" aria-labelledby="taxFaqHeading3" data-bs-parent="#taxFaqAccordion">
-                            <div class="accordion-body"><p>Dynamite Management charges $175 flat for federal Form 1120-H preparation, any state, any size association, and $100 more for a state return where one is owed. There is no hourly billing and no per-schedule add-on. The return is included at no extra charge on the <a href="https://www.hoafiscal.com/plans/">HOA Fiscal Managed plan</a>. A Form 1120 for an association that does not qualify or does not elect is quoted separately.</p></div>
+                            <div class="accordion-body"><p>Dynamite Management charges $175 flat for federal Form 1120-H preparation, any state, any size association, and $100 more for a state return where one is owed. There is no hourly billing and no per-schedule add-on. The return is included at no extra charge on the <a href="https://www.hoafiscal.com/plans/">HOA Fiscal Managed plan</a>. A year that has to go on Form 1120 instead is $450.</p></div>
                         </div>
                     </div>
                     <div class="accordion-item mb-3 border rounded shadow-sm">
@@ -523,9 +631,41 @@
                             <div class="accordion-body"><p>Yes. Dynamite Management prepares Form 1120-H for associations in every state. The work is administrative and financial and is done remotely — we are not on site, and the price does not change with your location. The state return, if your state requires one, is the same $100 anywhere.</p></div>
                         </div>
                     </div>
+                    <div class="accordion-item mb-3 border rounded shadow-sm">
+                        <h3 class="accordion-header" id="taxFaqHeading9">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#taxFaqCollapse9" aria-expanded="false" aria-controls="taxFaqCollapse9">Who signs and mails the HOA tax return?</button>
+                        </h3>
+                        <div id="taxFaqCollapse9" class="accordion-collapse collapse" aria-labelledby="taxFaqHeading9" data-bs-parent="#taxFaqAccordion">
+                            <div class="accordion-body"><p>An officer of the association signs the return, and the association mails it. Dynamite Management prepares the return, signs as paid preparer, and tells you where it goes and by when. Mail it so you have proof of the date, such as certified mail, and keep a copy with the association&rsquo;s official records.</p></div>
+                        </div>
+                    </div>
+                    <div class="accordion-item mb-3 border rounded shadow-sm">
+                        <h3 class="accordion-header" id="taxFaqHeading10">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#taxFaqCollapse10" aria-expanded="false" aria-controls="taxFaqCollapse10">Can our board prepare Form 1120-H ourselves?</button>
+                        </h3>
+                        <div id="taxFaqCollapse10" class="accordion-collapse collapse" aria-labelledby="taxFaqHeading10" data-bs-parent="#taxFaqAccordion">
+                            <div class="accordion-body"><p>Yes. Form 1120-H is two pages and the IRS instructions are short, so a careful treasurer can do it. The parts people get wrong are the two qualification tests, which income counts as exempt function income, and missing the due date. HOA Fiscal publishes <a href="https://www.hoafiscal.com/blog/form-1120-h-instructions/">line-by-line Form 1120-H instructions</a> for boards that want to do it themselves.</p></div>
+                        </div>
+                    </div>
+                    <div class="accordion-item mb-3 border rounded shadow-sm">
+                        <h3 class="accordion-header" id="taxFaqHeading11">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#taxFaqCollapse11" aria-expanded="false" aria-controls="taxFaqCollapse11">Is there software for preparing Form 1120-H?</button>
+                        </h3>
+                        <div id="taxFaqCollapse11" class="accordion-collapse collapse" aria-labelledby="taxFaqHeading11" data-bs-parent="#taxFaqAccordion">
+                            <div class="accordion-body"><p>Not much that is built for a board. Many do-it-yourself tax products don&rsquo;t offer Form 1120-H, and the programs that do are mostly professional preparer packages licensed by the season. For one return a year, a $175 prepared return usually costs less than a license and the time to learn it.</p></div>
+                        </div>
+                    </div>
+                    <div class="accordion-item mb-3 border rounded shadow-sm">
+                        <h3 class="accordion-header" id="taxFaqHeading12">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#taxFaqCollapse12" aria-expanded="false" aria-controls="taxFaqCollapse12">Is help with IRS notices included?</button>
+                        </h3>
+                        <div id="taxFaqCollapse12" class="accordion-collapse collapse" aria-labelledby="taxFaqHeading12" data-bs-parent="#taxFaqAccordion">
+                            <div class="accordion-body"><p>No. The $175 covers preparing the return. If the IRS sends the association a notice later, we can help, and we quote that work before we start it.</p></div>
+                        </div>
+                    </div>
                 </div>
-                <div class="tax-callout mt-5"><p><strong>Form 1120-H preparation — $175 flat, any state.</strong> Send the year-end statements; get back a signed-ready return, the filed copy for the official records, and a one-page memo for the board. State return $100 more where one is owed, included on the <a href="https://www.hoafiscal.com/plans/">HOA Fiscal Managed plan</a>. Engagement letters go out in December. <a href="{% url 'core:contact' %}">Get in touch</a>.</p></div>
-                <p class="small text-muted mt-4 mb-0">Prices set by Dynamite Management. Deadlines, penalties and eligibility tests from the IRS Instructions for Form 1120-H; state rules from each state's revenue department, as linked above. Last checked September 9, 2026. General information for board members, not tax advice for a particular association.</p>
+                <div class="tax-callout mt-5"><p><strong>Form 1120-H preparation — $175 flat, any state.</strong> Send the year-end statements; get back a return ready for an officer to sign and mail, a PDF for the official records, and a one-page memo for the board. State return $100 more where one is owed, included on the <a href="https://www.hoafiscal.com/plans/">HOA Fiscal Managed plan</a>. Engagement letters go out in December. <a href="{% url 'core:contact' %}">Get in touch</a>.</p></div>
+                <p class="small text-muted mt-4 mb-0">Prices set by Dynamite Management. Deadlines, penalties and eligibility tests from the IRS Instructions for Form 1120-H; state rules from each state's revenue department, as linked above. Prices updated December 11, 2026; deadlines and state rules last checked September 9, 2026. General information for board members, not tax advice for a particular association.</p>
             </div>
         </div>
     </div>

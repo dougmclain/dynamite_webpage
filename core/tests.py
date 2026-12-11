@@ -445,3 +445,40 @@ class ContactFormTests(TestCase):
             response = self.client.post(reverse("core:contact"), self.valid_post())
         self.assertRedirects(response, reverse("core:contact"), fetch_redirect_response=False)
         self.assertEqual(len(mail.outbox), 1)
+
+
+@override_settings(STORAGES=TEST_STORAGES)
+class HoaTaxesPageTests(TestCase):
+
+    def page(self):
+        response = self.client.get(reverse("core:hoa_taxes"))
+        self.assertEqual(response.status_code, 200)
+        return response
+
+    def test_page_targets_hoa_tax_return_searches(self):
+        response = self.page()
+        self.assertContains(response, "<title>HOA Tax Return Preparation: Form 1120-H for $175")
+        self.assertContains(response, "HOA tax filing requirements at a glance")
+        self.assertContains(response, "Looking for 1120-H software or a preparation tool?")
+        self.assertContains(response, "April 15, 2027")
+
+    def test_structured_data_is_valid_and_matches_the_faq(self):
+        import json
+        import re
+        html = self.page().content.decode()
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+        data = next(json.loads(b) for b in blocks if '"@type": "Service"' in b)
+        service, faq = data
+        self.assertEqual([o["price"] for o in service["offers"]], ["175", "100", "450"])
+        questions = [q["name"] for q in faq["mainEntity"]]
+        self.assertEqual(len(questions), 12)
+        body = html.split("<body", 1)[1]
+        for question in questions:
+            self.assertIn(question, body)
+
+    def test_page_says_the_association_signs_and_mails_its_own_return(self):
+        response = self.page()
+        self.assertNotContains(response, "We file")
+        self.assertNotContains(response, "filed copy")
+        self.assertContains(response, "the association mails it")
+        self.assertContains(response, "$450 per year")
