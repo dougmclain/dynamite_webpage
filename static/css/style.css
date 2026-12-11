@@ -5,9 +5,9 @@
     --dynamite-orange: #ff6f31;
     --dynamite-dark-gray: #333333;
     --dynamite-navy: #003366;
-    --dynamite-light-blue: #007bff;
+    --dynamite-light-blue: #0062cc; /* was #007bff, where white button text only reached 4:1 */
     --dynamite-light-gray: #7a7a7a;
-    --dynamite-med-blue: rgb(53, 76, 113)
+    --dynamite-med-blue: rgb(53, 76, 113);
     --font-family-base: 'Roboto', sans-serif;
 }
 
@@ -57,6 +57,20 @@ body {
     display: inline-block;
     vertical-align: middle;
     padding: 2px 15px;  /* Reduced vertical padding */
+}
+
+/* Phone-only call button: a full-size tap target instead of a bare 16px icon. */
+.contact-info .header-call {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+}
+
+.contact-info .header-call i {
+    margin-right: 0;
 }
 
 /* Hover effect for contact info */
@@ -142,6 +156,36 @@ body {
 .nav-link:hover {
     color: #fff !important;
     background-color: #e05a20;
+}
+
+/* Eight menu items have to fit the page width. Keep each on one line, and tighten
+   the spacing on tablets and laptops so the bar never runs wider than the screen. */
+@media (min-width: 992px) {
+    .navbar-nav .nav-link {
+        white-space: nowrap;
+    }
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .navbar-nav .nav-item {
+        padding: 0 8px;
+    }
+
+    .navbar-nav .nav-link {
+        padding: 20px 8px !important;
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .navbar-nav .nav-item {
+        padding: 0 3px;
+    }
+
+    .navbar-nav .nav-link {
+        padding: 20px 5px !important;
+        font-size: 0.82rem;
+        letter-spacing: 0.2px;
+    }
 }
 
 .dropdown-menu {
@@ -277,6 +321,22 @@ body {
     
     .hero-buttons .btn {
         margin-bottom: 10px;
+    }
+
+    /* The headline, text and four stacked buttons are taller than 400px on a phone.
+       Let the photo grow with them instead of letting them spill over the menu above
+       and the section below. */
+    .hero-image {
+        display: flex;
+        align-items: center;
+        height: auto;
+        min-height: 400px;
+    }
+
+    .hero-content {
+        height: auto;
+        padding-top: 2rem;
+        padding-bottom: 1.5rem;
     }
 }
 
@@ -943,8 +1003,16 @@ body {
 }
 
 .footer-btn {
-    padding: 4px 12px;
-    font-size: 0.85rem;
+    padding: 6px 14px;
+    font-size: 0.9rem;
+}
+
+/* The footer link rule below would dim the button's label; keep it solid white. */
+.footer-section a.footer-btn,
+.footer-section a.footer-btn:hover,
+.footer-section a.footer-btn:focus {
+    color: #fff;
+    font-weight: 500;
 }
 
 .footer-section a {
