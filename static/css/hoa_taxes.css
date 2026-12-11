@@ -1,19 +1,162 @@
-/* HOA Taxes Page Specific Styles — rebuilt September 2026 */
+/* HOA Taxes page. Rebuilt September 2026; design pass December 2026.
+   This file is loaded only on /hoa-taxes/ (the extra_css block), so nothing here touches
+   another page. */
 
-/* Tax Pricing Styles */
-.tax-pricing-title {
-    font-size: 1.5rem;
-    font-weight: 600;
+/* ---------------------------------------------------------------------------
+   Type: one typeface for the whole page.
+   Site-wide, style.css loses --font-family-base to a missing semicolon, so any text
+   that is not set to Roboto by name falls back to the browser's serif. Setting it on
+   body here keeps this page consistent whether or not that is fixed.
+   --------------------------------------------------------------------------- */
+body {
+    font-family: 'Roboto', -apple-system, 'Segoe UI', Arial, sans-serif;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+#tax-request,
+#portfolio,
+#pricing,
+#tax-calendar,
+#deadlines,
+#form-1120h-or-1120 {
+    scroll-margin-top: 1.5rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Page title
+   --------------------------------------------------------------------------- */
+.tax-header .location-main-title {
+    line-height: 1.2;
+    margin-bottom: 0;
+}
+
+.tax-h1-sub {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.6em;
+    font-weight: 500;
+    color: #ffd9c7;
+}
+
+/* ---------------------------------------------------------------------------
+   Section headings: one style. Navy on light bands, white on the blue band, with the
+   short orange bar under the words (centred when the heading is centred).
+   --------------------------------------------------------------------------- */
+.section-title.text-center::after {
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.tax-copy h2.section-title {
+    margin-top: 0;
+    padding-bottom: 15px;
+    border-bottom: 0;
+    font-size: 1.8rem;
+}
+
+/* location_detail.css paints every .section-title navy; on the blue band it must be white. */
+.tax-blue .section-title {
+    color: #fff;
+}
+
+.tax-copy h3.tax-subhead {
+    margin-top: 2.25rem;
+    font-size: 1.3rem;
+}
+
+@media (max-width: 992px) {
+    .tax-copy h2.section-title {
+        font-size: 1.6rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .tax-copy h2.section-title {
+        font-size: 1.5rem;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Buttons: orange with navy words (4.55:1), sentence case, 48px tall.
+   --------------------------------------------------------------------------- */
+.tax-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0.7rem 1.75rem;
+    border: 2px solid var(--dynamite-orange);
+    border-radius: 6px;
+    background-color: var(--dynamite-orange);
+    color: var(--dynamite-navy);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.tax-btn:hover,
+.tax-btn:focus-visible,
+.tax-btn:active {
+    border-color: var(--dynamite-navy);
+    background-color: var(--dynamite-navy);
+    color: #fff;
+}
+
+.tax-btn:focus-visible {
+    outline: 3px solid var(--dynamite-orange);
+    outline-offset: 2px;
+}
+
+.tax-btn-outline {
+    border-color: var(--dynamite-navy);
+    background-color: #fff;
+    color: var(--dynamite-navy);
+    box-shadow: none;
+}
+
+.tax-copy a.tax-btn,
+.tax-form-box a.tax-btn,
+.tax-callout a.tax-btn {
+    text-decoration: none;
+}
+
+.tax-callout a.tax-btn {
     color: var(--dynamite-navy);
 }
 
-.tax-price {
-    font-size: 2rem;
-    font-weight: 700;
-    color: var(--dynamite-orange);
+.tax-callout a.tax-btn:hover,
+.tax-callout a.tax-btn:focus-visible {
+    border-color: #fff;
+    background-color: #fff;
+    color: var(--dynamite-navy);
 }
 
-/* Hero: let the row grow with the copy (style.css pins .process-section .row to 450px) */
+.tax-copy p.tax-section-cta {
+    margin: 1.75rem 0 0;
+}
+
+.tax-secondary-link {
+    color: var(--dynamite-navy);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+/* ---------------------------------------------------------------------------
+   Hero
+   --------------------------------------------------------------------------- */
+.tax-hero .process-box {
+    padding-left: 0;
+}
+
+/* style.css pins .process-section .row and .blue-section .row to 450px; let them grow. */
 @media (min-width: 992px) {
     .tax-hero .row {
         height: auto;
@@ -22,80 +165,179 @@
     .tax-hero .process-image-container {
         height: 100%;
         min-height: 450px;
-        max-height: 620px;
+        max-height: 640px;
     }
 
     .tax-blue .row {
         height: auto;
     }
 
+    .tax-blue .blue-box {
+        padding-left: 0 !important;
+    }
+
     .tax-blue .blue-image-container {
         height: 100%;
         min-height: 450px;
-        max-height: 700px;
     }
 }
 
-/* Price block under the hero copy */
 .tax-price-block {
     margin-top: 1.5rem;
     padding: 1rem 1.25rem;
     border-left: 4px solid var(--dynamite-orange);
-    background-color: #f8f9fa;
     border-radius: 0 8px 8px 0;
+    background-color: #f3f5f8;
 }
 
-.tax-price-block p {
-    margin: 0;
+.tax-price-block .tax-price-main {
+    margin: 0 0 0.6rem;
+    color: var(--dynamite-navy);
     font-size: 1.15rem;
-    line-height: 1.6;
-    color: var(--dynamite-navy);
+    font-weight: 500;
+    line-height: 1.35;
 }
 
-.tax-price-block a {
-    color: var(--dynamite-navy);
-    text-decoration: underline;
+.tax-price-figure {
+    margin-right: 0.25rem;
+    font-size: 2.4rem;
+    font-weight: 700;
+    line-height: 1;
 }
 
-/* Prose sections reuse the blog typography; keep headings in the site style */
-.tax-copy h2.section-title {
+.tax-price-block .tax-price-more {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tax-price-block .tax-price-more li {
+    margin: 0 0 0.15rem;
+    color: #333;
+    font-size: 1rem;
+    line-height: 1.55;
+}
+
+.tax-hero-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 1.5rem;
+}
+
+.tax-hero-cta .tax-cta-note {
+    flex-basis: 100%;
+    margin: 0;
+    color: #555;
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* Price and button come first in the hero at every width; the explanation follows. */
+.tax-hero .tax-price-block {
     margin-top: 0;
 }
 
+.tax-hero .tax-hero-cta {
+    margin: 1.25rem 0 1.75rem;
+}
+
+@media (max-width: 991.98px) {
+    .tax-hero {
+        padding-top: 2rem !important;
+    }
+
+    .tax-hero .process-box {
+        padding: 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .tax-hero-cta .tax-btn {
+        width: 100%;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Prose sections (reuse the blog typography)
+   --------------------------------------------------------------------------- */
 .tax-copy p,
 .tax-copy li {
     font-size: 1.05rem;
     line-height: 1.7;
 }
 
+/* Keep lines to a readable length on wide screens; wide tables may run past it. */
+@media (min-width: 992px) {
+    .tax-copy > p,
+    .tax-copy > ul,
+    .tax-copy > blockquote,
+    .tax-copy > h3,
+    .tax-copy > table,
+    .faq-section .accordion-body p {
+        max-width: 46rem;
+    }
+
+    .tax-copy > table.tax-table-stack {
+        max-width: none;
+    }
+}
+
+.tax-copy a,
+.tax-preparer-box a,
+.tax-form-box a,
+.faq-section .accordion-body a {
+    color: var(--dynamite-navy);
+    text-decoration: underline;
+}
+
+.tax-copy a:hover,
+.tax-preparer-box a:hover,
+.tax-form-box a:hover,
+.faq-section .accordion-body a:hover {
+    color: #a83f0d;
+}
+
 .tax-copy blockquote {
-    border-left: 4px solid var(--dynamite-orange);
-    background-color: #f8f9fa;
-    padding: 1rem 1.25rem;
     margin: 1.25rem 0;
-    font-size: 1rem;
+    padding: 1rem 1.25rem;
+    border-left: 4px solid var(--dynamite-orange);
+    background-color: #f3f5f8;
     color: #333;
+    font-size: 1rem;
+    font-style: normal;
+}
+
+.bg-light .tax-copy blockquote {
+    background-color: #fff;
 }
 
 .tax-copy blockquote p:last-child {
     margin-bottom: 0;
 }
 
+.tax-copy p.small {
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+/* Tables */
 .tax-copy table {
     width: 100%;
-    border-collapse: collapse;
     margin: 1.25rem 0;
-    font-size: 0.95rem;
-    line-height: 1.45;
+    border-collapse: collapse;
     background-color: #fff;
+    font-size: 1rem;
+    line-height: 1.5;
 }
 
 .tax-copy th,
 .tax-copy td {
+    padding: 0.65rem 0.8rem;
     border: 1px solid #d9dee5;
-    padding: 0.6rem 0.75rem;
-    vertical-align: top;
     text-align: left;
+    vertical-align: top;
 }
 
 .tax-copy thead th {
@@ -108,7 +350,54 @@
     background-color: #f3f5f8;
 }
 
-/* Callout boxes (season note, final CTA) */
+.tax-copy tbody td:first-child {
+    font-weight: 500;
+}
+
+.tax-price-table td:last-child {
+    color: var(--dynamite-navy);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Side notes beside the pricing table and the management company list */
+.tax-note-card {
+    padding: 1.5rem;
+    border: 1px solid #d9dee5;
+    border-left: 4px solid var(--dynamite-orange);
+    border-radius: 0 8px 8px 0;
+    background-color: #f3f5f8;
+}
+
+.tax-copy .tax-note-card .tax-note-title {
+    margin: 0 0 0.6rem;
+    font-size: 1.2rem;
+}
+
+.tax-note-card p {
+    font-size: 1rem;
+    line-height: 1.65;
+}
+
+.tax-note-card p:last-child {
+    margin-bottom: 0;
+}
+
+.tax-quote-card {
+    background-color: #fff;
+}
+
+.tax-copy .tax-note-card p.tax-section-cta {
+    margin-top: 1.25rem;
+}
+
+@media (max-width: 991.98px) {
+    .tax-note-card {
+        margin-top: 1.75rem;
+    }
+}
+
+/* Callout boxes (season note, final call to action) */
 .tax-callout {
     padding: 1.25rem 1.5rem;
     border-radius: 8px;
@@ -124,91 +413,98 @@
 
 .tax-callout a {
     color: #fff;
-    text-decoration: underline;
     font-weight: 600;
+    text-decoration: underline;
 }
 
 .tax-callout strong {
     color: #ffd9c7;
 }
 
-/* Tax Process Steps Styles */
+/* ---------------------------------------------------------------------------
+   Cards: who this is for, how it works
+   --------------------------------------------------------------------------- */
 .tax-process-section {
     background-color: #f8f9fa;
 }
 
 .tax-step-card {
-    background-color: white;
-    border-radius: 8px;
-    padding: 2rem 1.5rem;
-    text-align: center;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-    height: 100%;
     position: relative;
-    transition: all 0.3s ease;
-    overflow: hidden;
-}
-
-.tax-step-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.12);
+    height: 100%;
+    padding: 2rem 1.5rem;
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
 }
 
 .tax-step-number {
     position: absolute;
-    top: -5px;
-    right: -5px;
-    background-color: var(--dynamite-orange);
-    color: white;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
+    top: 14px;
+    right: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.2rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: var(--dynamite-orange);
+    color: var(--dynamite-navy);
+    font-size: 1.15rem;
     font-weight: 700;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-    z-index: 1;
 }
 
 .tax-step-icon {
-    margin-bottom: 1.5rem;
+    margin-bottom: 1.25rem;
 }
 
 .tax-step-icon i {
-    font-size: 2.5rem;
     color: var(--dynamite-navy);
+    font-size: 2.25rem;
 }
 
 .tax-step-title {
+    margin-bottom: 0.75rem;
     color: var(--dynamite-navy);
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     font-weight: 600;
-    margin-bottom: 1rem;
+}
+
+.tax-step-when {
+    margin: -0.4rem 0 0.9rem;
+    color: #555;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.4;
 }
 
 .tax-step-text {
-    color: #555;
-    font-size: 0.95rem;
-    line-height: 1.5;
+    color: #444;
+    font-size: 1rem;
+    line-height: 1.6;
 }
 
 .tax-step-text p:last-child {
     margin-bottom: 0;
 }
 
-/* List styles in the blue section */
-.section-list,
-.tax-included .section-list-wrap ul {
-    color: rgba(255, 255, 255, 0.92);
+/* ---------------------------------------------------------------------------
+   Blue band: what's included
+   --------------------------------------------------------------------------- */
+.tax-included .section-text {
+    color: #fff;
     font-size: 1.05rem;
+    font-weight: 400;
     line-height: 1.7;
-    padding-left: 1.4rem;
-    margin-bottom: 1.5rem;
 }
 
-.section-list li,
+.tax-included .section-list-wrap ul {
+    margin-bottom: 1.5rem;
+    padding-left: 1.4rem;
+    color: #fff;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
 .tax-included .section-list-wrap li {
     margin-bottom: 0.5rem;
 }
@@ -217,51 +513,274 @@
     margin-bottom: 0;
 }
 
-/* FAQ Styles */
+/* ---------------------------------------------------------------------------
+   Who prepares the return (the blog's author box, a little larger here)
+   --------------------------------------------------------------------------- */
+.tax-preparer-box {
+    margin: 0 0 1.75rem !important;
+}
+
+.tax-preparer-box .blog-author-box__avatar {
+    flex: 0 0 96px;
+    width: 96px;
+    height: 96px;
+}
+
+.tax-preparer-box .blog-author-box__eyebrow {
+    color: #a83f0d;
+    font-size: 0.8125rem;
+}
+
+.tax-preparer-box .blog-author-box__name {
+    font-size: 1.3rem;
+}
+
+.tax-preparer-box .blog-author-box__name a {
+    text-decoration: none;
+}
+
+.tax-preparer-box .blog-author-box__bio {
+    color: #444;
+    font-size: 1rem;
+}
+
+.tax-also-known {
+    margin: 0.9rem 0 0;
+    padding-top: 0.9rem;
+    border-top: 1px solid #d9dee5;
+    color: #333;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+.tax-also-known strong {
+    color: var(--dynamite-navy);
+}
+
+/* ---------------------------------------------------------------------------
+   Request form
+   --------------------------------------------------------------------------- */
+.tax-form-box {
+    padding: 2rem;
+    border: 1px solid #d9dee5;
+    border-top: 4px solid var(--dynamite-orange);
+    border-radius: 8px;
+    background-color: #fff;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.tax-form-box h2.section-title {
+    font-size: 1.8rem;
+}
+
+.tax-form-box p {
+    color: #333;
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.tax-form-box .tax-form-alt {
+    margin-bottom: 1.5rem;
+    color: #444;
+    font-size: 1rem;
+}
+
+.tax-form-box .form-label,
+.tax-form-box legend {
+    margin-bottom: 0.35rem;
+    color: #222;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.tax-form-box legend {
+    float: none;
+    width: auto;
+}
+
+.tax-optional {
+    color: #555;
+    font-weight: 400;
+}
+
+.tax-form-box .form-control,
+.tax-form-box .form-select {
+    min-height: 50px;
+    padding: 0.7rem 0.75rem;
+    border: 1px solid #7b8794;
+    border-radius: 6px;
+    color: #212529;
+    font-size: 1rem;
+}
+
+.tax-form-box .form-select {
+    padding-right: 2.25rem;
+}
+
+.tax-form-box .form-control::placeholder {
+    color: #5f6b7a;
+}
+
+.tax-form-box .form-control:focus,
+.tax-form-box .form-select:focus,
+.tax-form-box .form-check-input:focus {
+    border-color: var(--dynamite-navy);
+    box-shadow: 0 0 0 0.2rem rgba(0, 51, 102, 0.25);
+}
+
+.tax-form-box .form-check {
+    min-height: 2rem;
+    padding-left: 2rem;
+}
+
+.tax-form-box .form-check-inline {
+    margin-right: 1.5rem;
+}
+
+.tax-form-box .form-check .form-check-input {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.2rem;
+    margin-left: -2rem;
+    border: 1px solid #6c757d;
+}
+
+.tax-form-box .form-check-input:checked {
+    border-color: var(--dynamite-navy);
+    background-color: var(--dynamite-navy);
+}
+
+.tax-form-box .form-check-label {
+    padding: 0.1rem 0;
+    color: #222;
+    font-size: 1rem;
+}
+
+.tax-form-box .alert p {
+    color: inherit;
+}
+
+@media (max-width: 575.98px) {
+    .tax-form-box {
+        padding: 1.25rem 1rem;
+    }
+
+    .tax-form-box .form-check-inline {
+        display: block;
+        margin: 0 0 0.6rem;
+    }
+
+    .tax-form-box button.tax-btn {
+        width: 100%;
+    }
+
+    .tax-preparer-box .blog-author-box__avatar {
+        flex-basis: 72px;
+        width: 72px;
+        height: 72px;
+    }
+}
+
+/* The bot check is 300px wide; keep it inside the box on small phones. */
+@media (max-width: 400px) {
+    .tax-turnstile {
+        height: 60px;
+    }
+
+    .tax-turnstile .cf-turnstile {
+        transform: scale(0.86);
+        transform-origin: 0 0;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   FAQ
+   --------------------------------------------------------------------------- */
 .accordion-item {
+    margin-bottom: 1rem;
     border-radius: 8px;
     overflow: hidden;
-    margin-bottom: 1rem;
-    transition: all 0.3s ease;
 }
 
 .accordion-button {
-    font-weight: 600;
     padding: 1.2rem;
+    color: #212529;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1.35;
 }
 
 .accordion-button:not(.collapsed) {
     background-color: var(--dynamite-navy);
-    color: white;
+    color: #fff;
+}
+
+/* Bootstrap's arrow is dark; turn it white on the open (navy) row. */
+.accordion-button:not(.collapsed)::after {
+    filter: brightness(0) invert(1);
+}
+
+.accordion-button:focus {
+    box-shadow: 0 0 0 0.2rem rgba(0, 51, 102, 0.25);
 }
 
 .accordion-body {
     padding: 1.5rem;
+    color: #333;
+    font-size: 1.05rem;
 }
 
 .accordion-body p {
     margin-bottom: 1rem;
-    line-height: 1.6;
+    line-height: 1.65;
 }
 
 .accordion-body p:last-child {
     margin-bottom: 0;
 }
 
-.accordion-body ul {
-    padding-left: 1.5rem;
-    margin-bottom: 1rem;
+/* ---------------------------------------------------------------------------
+   Phone-only bar that keeps the request button in reach
+   --------------------------------------------------------------------------- */
+.tax-sticky-cta {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1030;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
+    border-top: 1px solid #d9dee5;
+    background-color: #fff;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
 }
 
-.accordion-body li {
-    margin-bottom: 0.5rem;
+.tax-sticky-cta.is-hidden {
+    display: none;
 }
 
-/* Responsive Styles */
+.tax-sticky-cta .tax-btn {
+    box-shadow: none;
+}
+
+.tax-sticky-cta .tax-btn-outline {
+    padding-right: 1.1rem;
+    padding-left: 1.1rem;
+}
+
+@media (max-width: 991.98px) {
+    .footer-section {
+        padding-bottom: 5rem;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Small screens
+   --------------------------------------------------------------------------- */
 @media (max-width: 992px) {
     .tax-step-card {
-        padding: 1.5rem 1rem;
-        margin-bottom: 1.5rem;
+        padding: 1.5rem 1.25rem;
     }
 
     .tax-step-icon i {
@@ -270,35 +789,16 @@
 }
 
 @media (max-width: 768px) {
-    .tax-pricing-title {
-        font-size: 1.3rem;
-        text-align: center;
-    }
-
-    .tax-price {
-        font-size: 1.8rem;
-    }
-
-    .contact-cta {
-        text-align: center;
-    }
-
-    .tax-step-card {
-        max-width: 340px;
-        margin-left: auto;
-        margin-right: auto;
-    }
-
     .accordion-button {
-        font-size: 1rem;
         padding: 1rem;
+        font-size: 1.05rem;
     }
 
-    .section-list,
     .tax-included .section-list-wrap ul {
         font-size: 1rem;
     }
 
+    /* Two-column tables scroll sideways if they ever need to. */
     .tax-copy table {
         display: block;
         overflow-x: auto;
@@ -306,45 +806,52 @@
     }
 }
 
-/* December 2026: secondary hero link, tax return request form, preparer box */
-.tax-secondary-link {
-    color: var(--dynamite-navy);
-    font-weight: 600;
-    text-decoration: underline;
-}
+/* Three-column tables turn into one card per row on phones. */
+@media (max-width: 575.98px) {
+    .tax-copy table.tax-table-stack {
+        display: table;
+        border: 0;
+        background-color: transparent;
+    }
 
-.tax-form-box {
-    background-color: #fff;
-    border: 1px solid #e3e6ea;
-    border-top: 4px solid var(--dynamite-orange);
-    border-radius: 8px;
-    padding: 2rem;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-}
+    .tax-table-stack thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
 
-.tax-form-box legend {
-    float: none;
-    width: auto;
-    margin-bottom: 0.5rem;
-}
+    .tax-table-stack tbody,
+    .tax-table-stack tr,
+    .tax-table-stack td {
+        display: block;
+        width: 100%;
+    }
 
-.tax-form-box .form-check-inline {
-    margin-bottom: 0.25rem;
-}
+    .tax-copy .tax-table-stack tbody tr {
+        margin-bottom: 0.75rem;
+        padding: 0.85rem 1rem;
+        border: 1px solid #d9dee5;
+        border-radius: 8px;
+        background-color: #fff;
+    }
 
-#tax-request,
-#portfolio,
-#tax-calendar,
-#form-1120h-or-1120 {
-    scroll-margin-top: 90px;
-}
+    .tax-copy .tax-table-stack td {
+        padding: 0.15rem 0;
+        border: 0;
+    }
 
-.tax-preparer-box {
-    margin-top: 0 !important;
-}
+    .tax-copy .tax-table-stack td:first-child {
+        margin-bottom: 0.25rem;
+        color: var(--dynamite-navy);
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
 
-@media (max-width: 576px) {
-    .tax-form-box {
-        padding: 1.25rem;
+    .tax-table-stack td[data-label]::before {
+        content: attr(data-label) ": ";
+        color: #555;
+        font-weight: 600;
     }
 }
