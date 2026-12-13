@@ -158,6 +158,8 @@
                     {{ post.content|safe }}
                 </div>
 
+                {% if tax_season %}{% include 'blog/_tax_season.html' %}{% endif %}
+
                 <!-- Tags -->
                 {% if post.tags.all %}
                 <div class="blog-tags mt-4 pt-4 border-top">
