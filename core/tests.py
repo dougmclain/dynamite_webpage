@@ -666,3 +666,20 @@ class HoaTaxesPageTests(TestCase):
         self.assertNotContains(response, "filed copy")
         self.assertContains(response, "the association mails it")
         self.assertContains(response, "$450 per year")
+
+
+@override_settings(STORAGES=TEST_STORAGES, TURNSTILE_SECRET_KEY="", TURNSTILE_SITE_KEY="")
+class SharedLayoutTests(TestCase):
+    """Things every page gets from the base template."""
+
+    def test_bot_trap_is_hidden_from_keyboards_and_screen_readers(self):
+        for name in ("core:contact", "core:quote", "core:hoa_taxes"):
+            with self.subTest(page=name):
+                response = self.client.get(reverse(name))
+                self.assertContains(response, 'name="website" value="" autocomplete="off" tabindex="-1"')
+                self.assertContains(response, 'z-index: -1;" aria-hidden="true"')
+
+    def test_phone_header_and_menu_button_are_labelled(self):
+        response = self.client.get(reverse("core:home"))
+        self.assertContains(response, 'aria-label="Call (888) 575-0563"')
+        self.assertContains(response, 'aria-label="Open the menu"')

@@ -3,13 +3,13 @@
     <div class="container">
         <div class="row align-items-center g-0">
             <!-- Logo Column -->
-            <div class="col-lg-4 col-md-4 col-sm-6">
+            <div class="col-6 col-md-4">
                 <a href="/" class="logo ps-3"> <!-- Added padding to left -->
                     <img src="{% static 'images/dynamite_logo-removebg.png' %}" alt="Dynamite Management" class="img-fluid">
                 </a>
             </div>
             <!-- Contact Info Column -->
-            <div class="col-lg-8 col-md-8 col-sm-6">
+            <div class="col-6 col-md-8">
                 <div class="contact-info text-end pe-4"> <!-- Added padding to right -->
                     <span class="phone d-none d-md-inline">
                         <a href="tel:8885750563" class="text-decoration-none" style="color: inherit;"
@@ -21,10 +21,11 @@
                         <i class="fas fa-envelope"></i> info@hoafiscal.com
                     </span>
                     <!-- Mobile version (only shows phone) -->
-                    <span class="d-inline d-md-none pe-2">
-                        <a href="tel:8885750563" class="text-decoration-none" style="color: #003366;"
+                    <span class="d-inline d-md-none">
+                        <a href="tel:8885750563" class="text-decoration-none header-call" style="color: #003366;"
+                           aria-label="Call (888) 575-0563"
                            onclick="return gtag_report_conversion('tel:8885750563');">
-                            <i class="fas fa-phone"></i>
+                            <i class="fas fa-phone" aria-hidden="true"></i>
                         </a>
                     </span>
                 </div>
