@@ -683,3 +683,76 @@ class SharedLayoutTests(TestCase):
         response = self.client.get(reverse("core:home"))
         self.assertContains(response, 'aria-label="Call (888) 575-0563"')
         self.assertContains(response, 'aria-label="Open the menu"')
+
+
+@override_settings(STORAGES=TEST_STORAGES)
+class StateTaxPageTests(TestCase):
+    """The /hoa-taxes/<state>/ pages built from core/state_taxes.py."""
+
+    def test_every_state_and_dc_has_one_entry(self):
+        from .quotes import US_STATES
+        from .state_taxes import STATE_TAXES
+        codes = [s["code"] for s in STATE_TAXES]
+        self.assertEqual(len(codes), 51)
+        self.assertEqual(sorted(codes), sorted(code for code, _ in US_STATES))
+        self.assertEqual(len({s["slug"] for s in STATE_TAXES}), 51)
+
+    def test_copy_cites_no_statutes(self):
+        import re
+        from .state_taxes import STATE_TAXES
+        for state in STATE_TAXES:
+            text = " ".join([state["answer"], state["summary"], state["extra"]]
+                            + [when for _, when in state["forms"]])
+            with self.subTest(state=state["code"]):
+                self.assertNotRegex(text, re.compile(r"\b(IRC|R&TC|RCW|ORS|statute|section \d|§)", re.I))
+
+    def test_every_state_page_renders(self):
+        from .state_taxes import STATE_TAXES
+        for state in STATE_TAXES:
+            with self.subTest(state=state["code"]):
+                response = self.client.get(reverse("core:hoa_taxes_state", args=[state["slug"]]))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, f"{state['name']} HOA Tax Returns")
+                self.assertContains(response, f"?state={state['code']}")
+
+    def test_unknown_state_is_a_404(self):
+        response = self.client.get("/hoa-taxes/atlantis/")
+        self.assertEqual(response.status_code, 404)
+
+    def test_state_with_a_return_offers_the_state_price(self):
+        response = self.client.get(reverse("core:hoa_taxes_state", args=["arizona"]))
+        self.assertContains(response, "Form 120A")
+        self.assertContains(response, "the Arizona return for $100")
+        self.assertContains(response, "?state=AZ&amp;state_return=1#tax-request")
+
+    def test_state_without_a_return_says_175_is_the_whole_bill(self):
+        response = self.client.get(reverse("core:hoa_taxes_state", args=["florida"]))
+        self.assertContains(response, "nothing more for Florida")
+        self.assertContains(response, "$175 is the whole bill")
+        self.assertNotContains(response, "state_return=1")
+
+    def test_structured_data_matches_the_faq(self):
+        import json
+        import re
+        html = self.client.get(reverse("core:hoa_taxes_state", args=["new-york"])).content.decode()
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
+        data = next(json.loads(b) for b in blocks if '"FAQPage"' in b)
+        service, faq = data
+        self.assertEqual(service["areaServed"]["name"], "New York")
+        self.assertEqual([o["price"] for o in service["offers"]], ["175", "100"])
+        self.assertEqual(len(faq["mainEntity"]), 4)
+        self.assertIn("Form CT-3", faq["mainEntity"][0]["acceptedAnswer"]["text"])
+
+    def test_request_link_preselects_the_state(self):
+        response = self.client.get(reverse("core:hoa_taxes") + "?state=AZ&state_return=1")
+        self.assertContains(response, '<option value="AZ" selected')
+        self.assertContains(response, 'id="taxStateReturn" value="1" checked')
+
+    def test_main_tax_page_links_every_state(self):
+        response = self.client.get(reverse("core:hoa_taxes"))
+        self.assertContains(response, 'href="/hoa-taxes/north-carolina/"')
+        self.assertContains(response, 'href="/hoa-taxes/district-of-columbia/"')
+
+    def test_state_pages_are_in_the_sitemap(self):
+        response = self.client.get("/sitemap.xml")
+        self.assertContains(response, "/hoa-taxes/wyoming/")

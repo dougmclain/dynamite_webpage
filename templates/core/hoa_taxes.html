@@ -767,15 +767,18 @@
 </tr>
 <tr>
 <td>Colorado</td>
-<td data-label="State return when you file 1120-H"><strong>Ask us</strong></td>
-<td data-label="Form and due date">Colorado publishes no homeowners-association rule in its C corporation guidance; we check each association&rsquo;s facts. Colorado C corporation returns are due May 15 for calendar-year filers, with an automatic six-month extension</td>
+<td data-label="State return when you file 1120-H"><strong>Only if there is taxable income</strong></td>
+<td data-label="Form and due date">Colorado follows the federal treatment, so Form DR 0112 is filed only when the 1120-H shows taxable income, such as interest. Due May 15 for calendar-year filers, with an automatic six-month extension</td>
 </tr>
 </tbody>
 </table>
 <p>Two rows deserve a sentence more. Oregon&rsquo;s own instructions put it plainly — &ldquo;Don&rsquo;t file Form OR-20 if you don&rsquo;t have nonexempt function income for Oregon tax purposes. Only file a copy of your federal Form 1120-H with us&rdquo; — so an Oregon association with nothing but assessments and a checking account sends Oregon a copy and stops. Arizona goes the other way: &ldquo;Homeowners associations that file federal Form 1120-H or federal Form 1120 are not exempt from Arizona income tax. These associations must file an Arizona corporate income tax return on Arizona Form 120 or Arizona Form 120A.&rdquo; An Arizona association that files only the federal return is not finished.</p>
 <p>California is the one to get advice on rather than to read off a table. An association that has been granted California exempt status under R&amp;TC Section 23701t files Form 100 once nonexempt function income passes $100, and Form 199 once average gross receipts pass $50,000. An association that never obtained that status is treated as an ordinary corporation on Form 100, and if it is incorporated it pays &ldquo;minimum franchise tax or measured tax, whichever is greater.&rdquo; Plenty of California associations are in the second category without knowing it. For a year that goes on Form 1120, we prepare the California Form 100 for $200, and reinstating a lost California exemption is $350.</p>
 <p class="small text-muted">Sources: <a href="https://dor.wa.gov/forms-publications/publications-subject/tax-topics/homeowners-associations">Washington DOR — homeowners associations</a>; <a href="https://www.oregon.gov/dor/programs/businesses/pages/corp-nonprofit.aspx">Oregon DOR — nonprofit, co-ops and HOAs</a> and the <a href="https://www.oregon.gov/DOR/forms/FormsPubs/form-or-20-instructions_102-020-1_2025.pdf">2025 Form OR-20 instructions</a>; <a href="https://www.ftb.ca.gov/forms/misc/1028.html">FTB Publication 1028</a>; <a href="https://floridarevenue.com/faq/Pages/FAQDetails.aspx?FAQID=1302">Florida DOR corporate income tax FAQ</a>; <a href="https://azdor.gov/sites/default/files/document/FORMS_CORPORATE_2025_120_i.pdf">Arizona Form 120 instructions (2025)</a>; <a href="https://comptroller.texas.gov/taxes/exempt/hoa.php">Texas Comptroller — HOA exemption</a> and <a href="https://comptroller.texas.gov/taxes/franchise/">franchise tax</a>; <a href="https://tax.colorado.gov/DR0112Book">Colorado DOR — DR 0112 C corporation filing guide</a>.</p>
-<p>Other states on request, same $100.</p>
+<p>Every other state, same $100 where a return is owed. Pick your state to see what it wants from an association that files Form 1120-H:</p>
+<ul class="tax-state-grid">
+{% for state in tax_states %}<li><a href="{% url 'core:hoa_taxes_state' state.slug %}">{{ state.name }}</a></li>{% endfor %}
+</ul>
                     <p class="tax-section-cta"><a href="#tax-request" class="btn tax-btn tax-btn-outline">Request your 2026 return</a></p>
                 </div>
             </div>

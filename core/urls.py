@@ -32,6 +32,9 @@ urlpatterns = [
     # HOA Taxes page
     path('hoa-taxes/', views.hoa_taxes, name='hoa_taxes'),
 
+    # One page per state: what the state wants from an association that files 1120-H
+    path('hoa-taxes/<slug:state_slug>/', views.hoa_taxes_state, name='hoa_taxes_state'),
+
     # HOA management company landing page (Google Ads)
     path('hoa-management-company/', views.hoa_management_company, name='hoa_management_company'),
 
