@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ state.name }} HOA Tax Return Preparation: Form 1120-H $175 | Dynamite Management{% endblock %}
+{% block meta_description %}{{ meta_description }}{% endblock %}
+{% block og_title %}{{ state.name }} HOA Tax Return Preparation: Form 1120-H $175{% endblock %}
+{% block og_description %}{{ meta_description }}{% endblock %}
+{% block twitter_title %}{{ state.name }} HOA Tax Return Preparation: Form 1120-H $175{% endblock %}
+{% block twitter_description %}{{ meta_description }}{% endblock %}
+{% block extra_css %}<link href="{% static 'css/hoa_taxes.css' %}" rel="stylesheet">{% endblock %}
+{% block jsonld %}
+<script type="application/ld+json">
+{{ jsonld }}
+</script>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div class="location-header tax-header py-4">
+    <div class="container-fluid px-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-md-12">
+                <nav class="tax-breadcrumb" aria-label="Breadcrumb"><a href="{% url 'core:hoa_taxes' %}">HOA taxes</a> <span aria-hidden="true">/</span> {{ state.name }}</nav>
+                <h1 class="location-main-title">{{ state.name }} HOA Tax Returns<span class="visually-hidden">: </span><span class="tax-h1-sub">{% if may_owe %}Form 1120-H for ${{ federal_price }}, the {{ state.name }} return for ${{ state_price }}{% else %}Form 1120-H for ${{ federal_price }}, nothing more for {{ state.name }}{% endif %}</span></h1>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- The short answer, price and request button -->
+<section class="process-section tax-hero py-5">
+    <div class="container-fluid px-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-md-12">
+                <div class="process-box blog-content tax-copy">
+                    <h2 class="section-title mb-3">Does a {{ state.name }} HOA file a state tax return?</h2>
+                    <p class="tax-state-answer"><strong>{{ state.answer }}</strong></p>
+                    <p>{{ state.summary }}</p>
+                    {% if state.confirm %}<p class="tax-state-confirm">{{ state.name }}&rsquo;s official guidance doesn&rsquo;t mention homeowners or condo associations by name, so we confirm what applies to your association before anything is filed.</p>{% endif %}
+                    <div class="tax-price-block">
+                        <p class="tax-price-main"><span class="tax-price-figure">${{ federal_price }}</span> <span class="tax-price-what">flat for federal Form 1120-H</span></p>
+                        <ul class="tax-price-more">
+                            {% if may_owe %}<li>{{ state.name }} state return, when one is owed: <strong>+${{ state_price }}</strong></li>{% else %}<li>No {{ state.name }} income tax return to add</li>{% endif %}
+                            <li>Form 1120, where it applies: <strong>$450</strong></li>
+                        </ul>
+                    </div>
+                    <div class="tax-hero-cta" id="taxHeroCta">
+                        <a href="{{ request_url }}" class="btn tax-btn">Request your 2026 return</a>
+                        <a href="{% url 'core:hoa_taxes' %}#portfolio" class="tax-secondary-link">Managing several associations?</a>
+                        <p class="tax-cta-note">For tax year 2026, filed in 2027. We reply within one business day.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- What the state wants -->
+<section class="py-5 bg-light">
+    <div class="container-fluid px-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-md-12">
+                <div class="blog-content tax-copy">
+                    <h2 class="section-title mb-3">What {{ state.name }} wants from your association</h2>
+                    {% if state.forms %}
+                    <table class="tax-table-stack">
+                        <thead>
+                            <tr><th>Form</th><th>When it&rsquo;s filed</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for form, when in state.forms %}
+                            <tr><td>{{ form }}</td><td data-label="When it&rsquo;s filed">{{ when }}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p>Nothing beyond the federal Form 1120-H. {{ state.name }} has no state income tax return for a typical homeowners or condo association.</p>
+                    {% endif %}
+                    {% if state.due %}<p><strong>Due:</strong> {{ state.due }}</p>{% endif %}
+                    <p><strong>Federal Form 1120-H:</strong> due April 15, 2027 for a calendar-year association&rsquo;s 2026 return, or October 15, 2027 with an extension.</p>
+                    {% if state.extra %}<p>{{ state.extra }}</p>{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="py-5">
+    <div class="container-fluid px-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-md-12">
+                <div class="blog-content tax-copy">
+                    <h2 class="section-title mb-3">How it works</h2>
+                    <ol>
+                        <li>Send us the association&rsquo;s year-end balance sheet, income statement, bank statements and any Forms 1099-INT.</li>
+                        <li>We prepare the federal Form 1120-H{% if may_owe %} and, when {{ state.name }} wants one, the state return{% endif %} from your numbers.</li>
+                        <li>You get the finished return{% if may_owe %}s{% endif %} back ready for an officer to sign, with a one-page summary for the board.</li>
+                    </ol>
+                    <p>{{ price_text }}</p>
+                    <p class="tax-section-cta"><a href="{{ request_url }}" class="btn tax-btn tax-btn-outline">Request your 2026 return</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section py-5 bg-light">
+    <div class="container-fluid px-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <h2 class="section-title text-center mb-5">{{ state.name }} HOA tax questions</h2>
+                <div class="accordion" id="stateFaqAccordion">
+                    {% for question, answer in faqs %}
+                    <div class="accordion-item mb-3 border rounded shadow-sm">
+                        <h3 class="accordion-header" id="stateFaqHeading{{ forloop.counter }}">
+                            <button class="accordion-button{% if not forloop.first %} collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#stateFaqCollapse{{ forloop.counter }}" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}" aria-controls="stateFaqCollapse{{ forloop.counter }}">{{ question }}</button>
+                        </h3>
+                        <div id="stateFaqCollapse{{ forloop.counter }}" class="accordion-collapse collapse{% if forloop.first %} show{% endif %}" aria-labelledby="stateFaqHeading{{ forloop.counter }}" data-bs-parent="#stateFaqAccordion">
+                            <div class="accordion-body"><p>{{ answer }}</p></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Sources and other states -->
+<section class="py-5">
+    <div class="container-fluid px-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-md-12">
+                <div class="blog-content tax-copy">
+                    <p class="small text-muted">Sources, checked {{ reviewed }}:
+                        {% for label, url in state.sources %}<a href="{{ url }}" rel="noopener">{{ label }}</a>{% if not forloop.last %}; {% endif %}{% endfor %}.
+                        This page describes a typical homeowners or condo association. Your association&rsquo;s own setup and income decide what it files, and we check before preparing anything.</p>
+
+                    {% if same_group %}
+                    <h2 class="section-title mb-3 mt-4">Other states: {{ state.group_label|lower }}</h2>
+                    <p class="tax-state-links">{% for other in same_group %}<a href="{% url 'core:hoa_taxes_state' other.slug %}">{{ other.name }}</a>{% if not forloop.last %} &middot; {% endif %}{% endfor %}</p>
+                    {% endif %}
+
+                    <h2 class="section-title mb-3 mt-4">HOA tax returns by state</h2>
+                    <ul class="tax-state-grid">
+                        {% for other in all_states %}<li><a href="{% url 'core:hoa_taxes_state' other.slug %}"{% if other.code == state.code %} aria-current="page"{% endif %}>{{ other.name }}</a></li>{% endfor %}
+                    </ul>
+                    <p><a href="{% url 'core:hoa_taxes' %}">Everything about HOA tax preparation, deadlines and pricing</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

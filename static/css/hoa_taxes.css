@@ -855,3 +855,48 @@ body {
         font-weight: 600;
     }
 }
+
+/* ---------------------------------------------------------------------------
+   State pages (/hoa-taxes/<state>/) and the state list on /hoa-taxes/.
+   Added December 2026.
+   --------------------------------------------------------------------------- */
+.tax-breadcrumb {
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+    color: #ffd9c7;
+}
+
+.tax-breadcrumb a {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.tax-state-answer {
+    font-size: 1.25rem;
+    line-height: 1.4;
+}
+
+.tax-state-confirm {
+    padding: 0.75rem 1rem;
+    border-left: 4px solid var(--dynamite-orange);
+    background: #fff7f2;
+}
+
+.tax-state-links a {
+    white-space: nowrap;
+}
+
+.tax-state-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0.4rem 1.25rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.tax-state-grid a[aria-current="page"] {
+    font-weight: 700;
+    text-decoration: none;
+    color: inherit;
+}

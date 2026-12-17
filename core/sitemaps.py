@@ -2,6 +2,7 @@ from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
 from blog.models import BlogPost, Category
+from core.state_taxes import STATE_TAXES
 
 
 STATES = [
@@ -53,6 +54,18 @@ class StateSitemap(Sitemap):
         return reverse("core:state_detail", kwargs={"location_name": item})
 
 
+class StateTaxSitemap(Sitemap):
+    priority = 0.7
+    changefreq = "monthly"
+    protocol = "https"
+
+    def items(self):
+        return [state["slug"] for state in STATE_TAXES]
+
+    def location(self, item):
+        return reverse("core:hoa_taxes_state", kwargs={"state_slug": item})
+
+
 class CitySitemap(Sitemap):
     priority = 0.6
     changefreq = "monthly"
@@ -97,6 +110,7 @@ sitemaps = {
     "static": StaticViewSitemap,
     "states": StateSitemap,
     "cities": CitySitemap,
+    "state-taxes": StateTaxSitemap,
     "posts": BlogPostSitemap,
     "categories": BlogCategorySitemap,
 }

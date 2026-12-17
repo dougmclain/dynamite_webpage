@@ -5,13 +5,15 @@ from django.core import signing
 from django.core.mail import EmailMessage, get_connection, send_mail
 from django.conf import settings
 from django.urls import reverse
+from django.utils.safestring import mark_safe
 from content_pipeline.leads import record_lead
-from . import crm, pitch
+from . import crm, pitch, state_taxes
 from .forms import ContactForm, QuoteRequestForm, TaxInquiryForm
 from .models import QuoteRequest, TaxInquiry
 from .quotes import US_STATES, active_plans, build_quote, pricing_payload
 from honeypot.decorators import check_honeypot  # Add this import
 from decimal import Decimal
+import json
 import logging
 import requests
 import time
@@ -294,6 +296,12 @@ def hoa_taxes(request):
         initial = {f: _one_line(request.POST.get(f, ''))[:200] for f in fields}
         initial['notes'] = str(request.POST.get('notes', ''))[:3000]
         initial['state_return'] = bool(request.POST.get('state_return'))
+    else:
+        # Links from the state pages (/hoa-taxes/<state>/) arrive as ?state=XX.
+        code = str(request.GET.get('state', '')).upper()
+        if code in dict(US_STATES):
+            initial['state'] = code
+            initial['state_return'] = request.GET.get('state_return') == '1'
 
     return render(request, 'core/hoa_taxes.html', {
         'sent': sent,
@@ -306,7 +314,87 @@ def hoa_taxes(request):
         'behind_choices': TaxInquiry.BEHIND_CHOICES,
         'started': signing.dumps(time.time(), salt=TAX_SALT),
         'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+        'tax_states': state_taxes.STATE_TAXES,
     })
+
+def hoa_taxes_state(request, state_slug):
+    """
+    One state's HOA tax page: what the state wants from an association that files
+    Form 1120-H, and what we charge. Facts live in core/state_taxes.py.
+    """
+    state = state_taxes.BY_SLUG.get(state_slug)
+    if state is None:
+        raise Http404('No such state')
+    name = state['name']
+    may_owe = state_taxes.may_owe_state_return(state)
+    faqs = state_taxes.faqs(state)
+    url = request.build_absolute_uri(reverse('core:hoa_taxes_state', args=[state['slug']]))
+    if may_owe:
+        description = (f"Does your {name} HOA file a state tax return? {state['answer']} We prepare Form 1120-H "
+                       f"for ${state_taxes.FEDERAL_PRICE} and the {name} return for ${state_taxes.STATE_PRICE}.")
+    else:
+        description = (f"Does your {name} HOA file a state tax return? {state['answer']} We prepare Form 1120-H "
+                       f"for ${state_taxes.FEDERAL_PRICE} flat.")
+    offers = [{
+        '@type': 'Offer', 'name': 'Federal Form 1120-H preparation',
+        'price': str(state_taxes.FEDERAL_PRICE), 'priceCurrency': 'USD',
+    }]
+    if may_owe:
+        offers.append({
+            '@type': 'Offer', 'name': f'{name} state return preparation',
+            'price': str(state_taxes.STATE_PRICE), 'priceCurrency': 'USD',
+        })
+    jsonld = [
+        {
+            '@context': 'https://schema.org',
+            '@type': 'Service',
+            'name': f'{name} HOA tax return preparation',
+            'serviceType': 'Tax return preparation',
+            'url': url,
+            'provider': {'@type': 'Organization', 'name': 'Dynamite Management',
+                         'url': 'https://dynamitemanagement.com'},
+            'areaServed': {'@type': 'State', 'name': name},
+            'audience': {'@type': 'Audience',
+                         'audienceType': 'Homeowners associations and condominium associations'},
+            'offers': offers,
+        },
+        {
+            '@context': 'https://schema.org',
+            '@type': 'FAQPage',
+            'mainEntity': [
+                {'@type': 'Question', 'name': q,
+                 'acceptedAnswer': {'@type': 'Answer', 'text': a}}
+                for q, a in faqs
+            ],
+        },
+    ]
+    same_group = [s for s in state_taxes.states_in_group(state['group']) if s['code'] != state['code']]
+    request_url = reverse('core:hoa_taxes') + f"?state={state['code']}"
+    if may_owe:
+        request_url += '&state_return=1'
+    return render(request, 'core/hoa_taxes_state.html', {
+        'state': state,
+        'meta_description': description,
+        'faqs': faqs,
+        'jsonld': _jsonld(jsonld),
+        'same_group': same_group,
+        'all_states': state_taxes.STATE_TAXES,
+        'may_owe': may_owe,
+        'price_text': state_taxes.price_text(state),
+        'request_url': request_url + '#tax-request',
+        'federal_price': state_taxes.FEDERAL_PRICE,
+        'state_price': state_taxes.STATE_PRICE,
+        'both_price': state_taxes.FEDERAL_PRICE + state_taxes.STATE_PRICE,
+        'reviewed': state_taxes.REVIEWED,
+    })
+
+
+def _jsonld(data):
+    """Structured data for a <script type="application/ld+json"> block, safe to drop into HTML."""
+    text = json.dumps(data, indent=2)
+    for char, escaped in (('<', '\\u003c'), ('>', '\\u003e'), ('&', '\\u0026')):
+        text = text.replace(char, escaped)
+    return mark_safe(text)
 
 def hoa_management_company(request):
     """
