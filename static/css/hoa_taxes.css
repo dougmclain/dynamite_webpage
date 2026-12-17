@@ -900,3 +900,40 @@ body {
     text-decoration: none;
     color: inherit;
 }
+
+/* "Pick your state" box under the hero button. */
+.tax-state-finder {
+    margin: 0 0 1.75rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid #d5dbe3;
+    border-radius: 8px;
+    background-color: #fff;
+}
+
+.tax-state-finder-label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--dynamite-navy);
+    font-weight: 600;
+}
+
+.tax-state-finder-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.tax-state-finder-row .form-select {
+    flex: 1 1 14rem;
+    min-height: 44px;
+}
+
+.tax-state-finder-row .tax-btn {
+    min-height: 44px;
+}
+
+.tax-state-finder-note {
+    margin: 0.5rem 0 0;
+    color: #555;
+    font-size: 0.95rem;
+}

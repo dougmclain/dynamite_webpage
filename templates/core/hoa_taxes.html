@@ -222,6 +222,17 @@
                         <a href="#portfolio" class="tax-secondary-link">Managing several associations?</a>
                         <p class="tax-cta-note">For tax year 2026, filed in 2027. We reply within one business day.</p>
                     </div>
+                    <form class="tax-state-finder" method="get" action="{% url 'core:hoa_taxes' %}" id="taxStateFinder">
+                        <label for="taxStateFinderSelect" class="tax-state-finder-label">Does your state want a return too? Pick your state:</label>
+                        <div class="tax-state-finder-row">
+                            <select name="state_page" id="taxStateFinderSelect" class="form-select">
+                                <option value="">Choose a state</option>
+                                {% for state in tax_states %}<option value="{{ state.slug }}">{{ state.name }}</option>{% endfor %}
+                            </select>
+                            <button type="submit" class="btn tax-btn tax-btn-outline">See my state</button>
+                        </div>
+                        <p class="tax-state-finder-note">Or <a href="#state-returns">see all 50 states and DC</a>.</p>
+                    </form>
                     <p>Your association is a corporation, and corporations file tax returns. Most homeowners and condominium associations file federal Form 1120-H, a two-page return that excludes assessments from income and taxes what is left — usually just interest on the bank balances. Dynamite Management prepares that return for $175 flat, in any state, for self-managed associations, for management companies with a whole portfolio, and for boards paying several times that for the same two pages.</p>
                     <p>You send the year-end statements. We prepare the return from the ledger, and you get back a completed Form 1120-H ready for an officer to sign, plus a one-page memo the treasurer can read out at a board meeting.</p>
                 </div>
@@ -719,7 +730,7 @@
 </section>
 
 <!-- State returns -->
-<section class="py-5 bg-light">
+<section class="py-5 bg-light" id="state-returns">
     <div class="container-fluid px-4">
         <div class="row justify-content-center">
             <div class="col-lg-10 col-md-12">
@@ -979,6 +990,14 @@
         if (count && !manager) { count.value = '1'; }
     }
     radios.forEach(function (radio) { radio.addEventListener('change', syncWho); });
+
+    // State finder: go straight to the state's page once one is picked.
+    var finder = document.getElementById('taxStateFinderSelect');
+    if (finder) {
+        finder.addEventListener('change', function () {
+            if (finder.value) { window.location.href = '/hoa-taxes/' + encodeURIComponent(finder.value) + '/'; }
+        });
+    }
     if (radios.length) { syncWho(); }
     document.querySelectorAll('[data-tax-who]').forEach(function (link) {
         link.addEventListener('click', function () {

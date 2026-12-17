@@ -256,6 +256,12 @@ def hoa_taxes(request):
     """
     HOA tax preparation page, with the tax return request form at #tax-request.
     """
+    # The "Pick your state" box near the top submits ?state_page=<slug> when
+    # JavaScript is off; send it to that state's page.
+    state_page = state_taxes.BY_SLUG.get(str(request.GET.get('state_page', '')))
+    if request.method != 'POST' and state_page:
+        return redirect('core:hoa_taxes_state', state_slug=state_page['slug'])
+
     errors = []
     sent = request.GET.get('sent') == '1'
     initial = {}

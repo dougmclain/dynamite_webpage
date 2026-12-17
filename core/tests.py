@@ -753,6 +753,23 @@ class StateTaxPageTests(TestCase):
         self.assertContains(response, 'href="/hoa-taxes/north-carolina/"')
         self.assertContains(response, 'href="/hoa-taxes/district-of-columbia/"')
 
+    def test_state_finder_sits_near_the_price(self):
+        html = self.client.get(reverse("core:hoa_taxes")).content.decode()
+        finder = html.index('id="taxStateFinder"')
+        self.assertLess(html.index('class="tax-price-figure"'), finder)
+        self.assertLess(finder, html.index("Who this is for"))
+        self.assertIn('<option value="texas">Texas</option>', html)
+        self.assertIn('href="#state-returns"', html)
+        self.assertIn('id="state-returns"', html)
+
+    def test_state_finder_without_javascript_goes_to_the_state_page(self):
+        response = self.client.get(reverse("core:hoa_taxes"), {"state_page": "oregon"})
+        self.assertRedirects(response, "/hoa-taxes/oregon/")
+
+    def test_state_finder_ignores_an_unknown_state(self):
+        response = self.client.get(reverse("core:hoa_taxes"), {"state_page": "atlantis"})
+        self.assertEqual(response.status_code, 200)
+
     def test_state_pages_are_in_the_sitemap(self):
         response = self.client.get("/sitemap.xml")
         self.assertContains(response, "/hoa-taxes/wyoming/")
