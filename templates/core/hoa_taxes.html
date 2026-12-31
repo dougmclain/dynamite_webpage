@@ -218,7 +218,7 @@
                         </ul>
                     </div>
                     <div class="tax-hero-cta" id="taxHeroCta">
-                        <a href="#tax-request" class="btn tax-btn">Request your 2026 return</a>
+                        <a href="{% url 'core:tax_proposal' %}" class="btn tax-btn">Get your proposal now</a>
                         <a href="#portfolio" class="tax-secondary-link">Managing several associations?</a>
                         <p class="tax-cta-note">For tax year 2026, filed in 2027. We reply within one business day.</p>
                     </div>
@@ -407,7 +407,7 @@
 </tr>
 </tbody>
 </table>
-                    <p class="tax-section-cta"><a href="#tax-request" class="btn tax-btn">Request your 2026 return</a></p>
+                    <p class="tax-section-cta"><a href="{% url 'core:tax_proposal' %}" class="btn tax-btn">Get your proposal now</a></p>
                         </div>
                         <div class="col-lg-5">
                             <div class="tax-note-card">
@@ -960,7 +960,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="tax-callout mt-5"><p><strong>Form 1120-H preparation — $175 flat, any state.</strong> Send the year-end statements; get back a return ready for an officer to sign and mail, a PDF for the official records, and a one-page memo for the board. State return $100 more where one is owed, included on the <a href="https://www.hoafiscal.com/plans/">HOA Fiscal Managed plan</a>. Engagement letters go out in December.</p><p class="mt-3"><a href="#tax-request" class="btn tax-btn">Request your 2026 return</a></p></div>
+                <div class="tax-callout mt-5"><p><strong>Form 1120-H preparation — $175 flat, any state.</strong> Send the year-end statements; get back a return ready for an officer to sign and mail, a PDF for the official records, and a one-page memo for the board. State return $100 more where one is owed, included on the <a href="https://www.hoafiscal.com/plans/">HOA Fiscal Managed plan</a>. Engagement letters go out in December.</p><p class="mt-3"><a href="{% url 'core:tax_proposal' %}" class="btn tax-btn">Get your proposal now</a></p></div>
                 <p class="small text-muted mt-4 mb-0">Prices set by Dynamite Management. Deadlines, penalties and eligibility tests from the IRS Instructions for Form 1120-H; state rules from each state's revenue department, as linked above. Last checked December 11, 2026. General information for board members, not tax advice for a particular association.</p>
             </div>
         </div>

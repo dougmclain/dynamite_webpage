@@ -1,6 +1,7 @@
 from django import forms
 
-from .models import QuotePlan, QuoteRequest, TaxInquiry
+from .models import QuotePlan, QuoteRequest, TaxInquiry, TaxProposal
+from .proposals import FILED_NEVER, FILED_UNSURE
 from .quotes import US_STATES
 
 
@@ -78,3 +79,37 @@ class TaxInquiryForm(forms.Form):
                                              "invalid": "Enter a valid email address."})
     phone = forms.CharField(max_length=30, required=False)
     notes = forms.CharField(widget=forms.Textarea, required=False, max_length=3000)
+
+
+def last_filed_choices(today):
+    """The years a last filed return can have ended in, newest first."""
+    return ([(str(year), str(year)) for year in range(today.year, today.year - 9, -1)]
+            + [(FILED_NEVER, "It has never filed"), (FILED_UNSURE, "Not sure")])
+
+
+class TaxProposalForm(forms.Form):
+    """The few questions an instant tax proposal needs. Everything else waits for the engagement."""
+
+    association_name = forms.CharField(
+        max_length=160, error_messages={"required": "Enter your association's name."})
+    state = forms.ChoiceField(
+        choices=[("", "Select a state")] + US_STATES,
+        error_messages={"required": "Select your state.", "invalid_choice": "Select your state."})
+    year_end_month = forms.TypedChoiceField(
+        choices=TaxProposal.MONTH_CHOICES, coerce=int,
+        error_messages={"required": "Choose the month your tax year ends.",
+                        "invalid_choice": "Choose the month your tax year ends."})
+    last_filed = forms.ChoiceField(
+        error_messages={"required": "Tell us the last year the association filed a tax return.",
+                        "invalid_choice": "Tell us the last year the association filed a tax return."})
+    extension = forms.ChoiceField(choices=TaxProposal.EXTENSION_CHOICES, required=False)
+
+    name = forms.CharField(max_length=120, error_messages={"required": "Enter your name."})
+    email = forms.EmailField(error_messages={"required": "Enter your email address.",
+                                             "invalid": "Enter a valid email address."})
+    phone = forms.CharField(max_length=30, required=False)
+    notes = forms.CharField(widget=forms.Textarea, required=False, max_length=3000)
+
+    def __init__(self, *args, today, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["last_filed"].choices = last_filed_choices(today)

@@ -188,11 +188,11 @@
 
                         <noscript><p class="quote-summary-empty">Send the form and we will reply with your price.</p></noscript>
 
-                        <p class="quote-fineprint" id="quoteFineprint">An estimate from what you entered. We confirm your fee in a written proposal after reviewing your budget. No setup fee.</p>
+                        <p class="quote-fineprint" id="quoteFineprint">An estimate from what you entered. We confirm your fee after reviewing your budget. No setup fee.</p>
 
                         <hr>
 
-                        <h2 class="quote-summary-title" id="quoteContactTitle">Get this quote in writing</h2>
+                        <h2 class="quote-summary-title" id="quoteContactTitle">Get your proposal now</h2>
                         <div class="mb-3">
                             <label for="q-name" class="form-label">Your name *</label>
                             <input type="text" class="form-control" id="q-name" name="name" value="{{ initial.name }}" autocomplete="name" required>
@@ -223,7 +223,7 @@
                         </div>
                         {% endif %}
 
-                        <button type="submit" class="btn quote-submit w-100" id="quoteSubmit">Send me this quote</button>
+                        <button type="submit" class="btn quote-submit w-100" id="quoteSubmit">Create my proposal</button>
                         <p class="quote-fineprint mt-3 mb-0">
                             Prefer to talk? Call
                             <a href="tel:8885750563" onclick="return gtag_report_conversion('tel:8885750563');">(888) 575-0563</a>.
@@ -388,7 +388,7 @@
         var barPrice = '';
         document.getElementById('quoteFineprint').textContent = isCustom
             ? 'Your written proposal lists every fee. No setup fee.'
-            : 'An estimate from what you entered. We confirm your fee in a written proposal after reviewing your budget. No setup fee.';
+            : 'An estimate from what you entered. We confirm your fee after reviewing your budget. No setup fee.';
 
         if (isPriced) {
             document.getElementById('quoteMonthly').textContent = money(band.price);
@@ -399,8 +399,8 @@
                 addLine(lines, addon.name, addon.included ? 'Included' : money(addon.cost) + ' a year');
             });
             document.getElementById('quoteAnnual').textContent = money(band.price * 12 + addonsTotal);
-            submit.textContent = 'Send me this quote';
-            title.textContent = 'Get this quote in writing';
+            submit.textContent = 'Create my proposal';
+            title.textContent = 'Get your proposal now';
             barPrice = money(band.price) + ' a month';
         } else if (isCustom) {
             document.getElementById('quoteCustomNote').textContent =
@@ -409,8 +409,8 @@
             title.textContent = 'Tell us where to send it';
             barPrice = 'Custom quote';
         } else {
-            submit.textContent = 'Send me this quote';
-            title.textContent = 'Get this quote in writing';
+            submit.textContent = 'Create my proposal';
+            title.textContent = 'Get your proposal now';
         }
 
         document.getElementById('quoteBarPrice').textContent = barPrice;

@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static honeypot %}
+{% comment %}
+One proposal page for both kinds (core.proposal_views): tax returns and management services.
+Everything it says comes from `content`. The print styles in proposal.css make the PDF.
+{% endcomment %}
+
+{% block title %}Proposal for {{ record.association_name }} | Dynamite Management{% endblock %}
+{% block meta_description %}A proposal prepared by Dynamite Management.{% endblock %}
+{% block extra_css %}<link href="{% static 'css/quote.css' %}" rel="stylesheet"><link href="{% static 'css/proposal.css' %}" rel="stylesheet">{% endblock %}
+
+{% block content %}
+<article class="proposal" id="proposal">
+    <header class="proposal-hero">
+        <div class="container">
+            <img class="proposal-print-logo" src="{% static 'images/dynamite_logo-removebg.png' %}" alt="Dynamite Management">
+            <div class="proposal-hero-grid"><div>
+            <p class="proposal-kind">{{ content.title }}</p>
+            <h1 class="proposal-name">{{ record.association_name }}</h1>
+            <p class="proposal-meta">Prepared for {{ record.name }}, {{ state_name }}. {{ made_on|date:"F j, Y" }}. Proposal {{ record.reference }}.</p>
+            </div><div>
+            <div class="proposal-price">
+                <p class="proposal-figure"{% if content.total_value %} data-base="{{ content.total_value }}"{% endif %} id="proposalFigure">{{ content.headline }}</p>
+                {% if content.headline_unit %}<p class="proposal-unit">{{ content.headline_unit }}</p>{% endif %}
+            </div>
+            <p class="proposal-summary">{{ content.summary }}</p>
+            <p class="proposal-status">{% if record.accepted_at %}You asked to go ahead. We are on it.{% else %}Pending our review. Nothing is due until you sign an engagement.{% endif %}</p>
+            </div></div>
+        </div>
+        <div class="proposal-fuse" aria-hidden="true"><span class="proposal-burn" id="proposalBurn"><i></i></span></div>
+    </header>
+
+    <div class="container proposal-body">
+        {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+        <div class="row g-4 g-lg-5">
+            <div class="col-lg-7">
+                {% if content.lines %}
+                <section aria-labelledby="linesTitle">
+                    <h2 id="linesTitle">The price, line by line</h2>
+                    <ul class="proposal-lines">
+                        {% for line in content.lines %}
+                        <li><div><strong>{{ line.name }}</strong>{% if line.note %}<span>{{ line.note }}</span>{% endif %}</div><b>{{ line.price }}</b></li>
+                        {% endfor %}
+                    </ul>
+                    {% if content.total %}<p class="proposal-total"><span>{{ content.total_label }}</span><b id="proposalTotal">{{ content.total }}</b></p>{% endif %}
+                </section>
+                {% endif %}
+
+                {% if content.options %}
+                <section aria-labelledby="optionsTitle">
+                    <h2 id="optionsTitle">Only if you need it</h2>
+                    {% for option in content.options %}
+                    <div class="proposal-option">
+                        <div><strong>{{ option.name }}</strong><span>{{ option.note }}</span></div>
+                        <b>{{ option.price }}</b>
+                        <label class="proposal-try d-print-none"><input type="checkbox" class="form-check-input" data-amount="{{ option.amount }}"> {{ option.label }}</label>
+                    </div>
+                    {% endfor %}
+                </section>
+                {% endif %}
+
+                {% if content.notes %}<section class="proposal-notes" aria-label="Good to know">{% for note in content.notes %}<p>{{ note }}</p>{% endfor %}</section>{% endif %}
+
+                {% if content.included %}
+                <section aria-labelledby="includedTitle">
+                    <h2 id="includedTitle">{{ content.included_title }}</h2>
+                    <ul class="proposal-included">{% for item in content.included %}<li>{{ item }}</li>{% endfor %}</ul>
+                </section>
+                {% endif %}
+
+                {% if content.owner_fees %}
+                <section aria-labelledby="ownerTitle">
+                    <h2 id="ownerTitle">Paid by individual owners, not the association</h2>
+                    <ul class="proposal-lines proposal-lines-small">{% for fee in content.owner_fees %}<li><div>{{ fee.name }}</div><b>{{ fee.price }}</b></li>{% endfor %}</ul>
+                </section>
+                {% endif %}
+
+                <section aria-labelledby="whoTitle" class="proposal-who">
+                    <h2 id="whoTitle">Who does the work</h2>
+                    <div class="proposal-person">
+                        <img src="{% static 'images/doug-profile.jpg' %}" alt="Doug McLain" width="96" height="96">
+                        <p>Doug McLain leads Dynamite Management. He is a CPA and former HOA auditor who has worked with associations for more than 20 years, and co-author of <em>Trade HOA Stress for Success</em>.</p>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="proposal-side">
+                    <section class="proposal-card" id="next" aria-labelledby="nextTitle">
+                        {% if record.accepted_at %}
+                        <h2 id="nextTitle">You're going ahead</h2>
+                        <p>Thank you, {{ record.accepted_by }}. We'll review everything and contact you within one business day, usually the same day.</p>
+                        {% else %}
+                        <h2 id="nextTitle">Ready when you are</h2>
+                        {% endif %}
+                        <ol class="proposal-steps">{% for step in content.steps %}<li>{{ step }}</li>{% endfor %}</ol>
+                        {% if not record.accepted_at %}
+                        <form method="post" action="{% url 'core:proposal_reply' kind token %}" class="d-print-none">
+                            {% csrf_token %}{% render_honeypot_field %}
+                            <input type="hidden" name="started" value="{{ started }}"><input type="hidden" name="action" value="accept">
+                            <label for="p-accept" class="form-label">Your name</label>
+                            <input type="text" class="form-control mb-2" id="p-accept" name="accepted_by" value="{{ record.name }}" maxlength="120" autocomplete="name" required>
+                            <button type="submit" class="btn quote-submit w-100">We'd like to go ahead</button>
+                            <p class="proposal-small">This isn't a contract. It tells us to start the review and send your engagement letter.</p>
+                        </form>
+                        {% endif %}
+                    </section>
+
+                    <section class="proposal-card d-print-none" id="ask" aria-labelledby="askTitle">
+                        <h2 id="askTitle">Need something else?</h2>
+                        {% if done == 'asked' %}<p role="status"><strong>We have your question</strong> and will answer by email.</p>{% endif %}
+                        <form method="post" action="{% url 'core:proposal_reply' kind token %}">
+                            {% csrf_token %}{% render_honeypot_field %}
+                            <input type="hidden" name="started" value="{{ started }}"><input type="hidden" name="action" value="ask">
+                            <label for="p-question" class="form-label">Ask a question, or tell us what's missing</label>
+                            <textarea class="form-control mb-2" id="p-question" name="question" rows="3" maxlength="3000" required></textarea>
+                            <button type="submit" class="btn proposal-quiet w-100">Send question</button>
+                        </form>
+                    </section>
+
+                    <section class="proposal-card proposal-share d-print-none" aria-labelledby="shareTitle">
+                        <h2 id="shareTitle">Share it with your board</h2>
+                        <p>This page is private. Anyone with the link can open it until {{ valid_until|date:"F j, Y" }}.</p>
+                        <div class="proposal-actions">
+                            <button type="button" class="btn proposal-quiet" id="proposalCopy">Copy link</button>
+                            <button type="button" class="btn proposal-quiet" onclick="window.print()">Print or save as PDF</button>
+                        </div>
+                    </section>
+
+                    <p class="proposal-contact">Questions? <a href="tel:8885750563" onclick="return gtag_report_conversion('tel:8885750563');">(888) 575-0563</a> or <a href="mailto:info@hoafiscal.com">info@hoafiscal.com</a></p>
+                    {% if content.fineprint %}<p class="proposal-small">{{ content.fineprint }}</p>{% endif %}
+                    <p class="proposal-small">Prices good through {{ valid_until|date:"F j, Y" }}.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</article>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    'use strict';
+    var figure = document.getElementById('proposalFigure');
+    var total = document.getElementById('proposalTotal');
+    var boxes = document.querySelectorAll('[data-amount]');
+    function update() {
+        var sum = parseFloat(figure.getAttribute('data-base'));
+        boxes.forEach(function (box) { if (box.checked) { sum += parseFloat(box.getAttribute('data-amount')); } });
+        var text = '$' + sum.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+        figure.textContent = text;
+        if (total) { total.textContent = text; }
+    }
+    if (figure.hasAttribute('data-base')) { boxes.forEach(function (box) { box.checked = false; box.addEventListener('change', update); }); }
+
+    var copy = document.getElementById('proposalCopy');
+    copy.addEventListener('click', function () {
+        var link = location.origin + location.pathname;
+        function done() { copy.textContent = 'Link copied'; setTimeout(function () { copy.textContent = 'Copy link'; }, 2500); }
+        if (navigator.clipboard) { navigator.clipboard.writeText(link).then(done, function () { window.prompt('Copy this link:', link); }); }
+        else { window.prompt('Copy this link:', link); }
+    });
+
+    // The fuse burns along the header as the board reads down the page.
+    var burn = document.getElementById('proposalBurn');
+    function read() {
+        var room = document.documentElement.scrollHeight - window.innerHeight;
+        burn.style.width = Math.max(6, Math.min(100, room > 0 ? window.scrollY / room * 100 : 100)) + '%';
+    }
+    window.addEventListener('scroll', read, { passive: true });
+    window.addEventListener('resize', read);
+    read();
+    {% if is_new %}
+    history.replaceState(null, '', location.pathname);   // a shared or reloaded link isn't a new lead
+    if (typeof gtag === 'function') {
+        gtag('event', 'generate_lead', { 'form': '{{ kind }}_proposal', 'currency': 'USD', 'value': {{ lead_value|floatformat:"0u" }} });
+    }
+    {% endif %}
+}());
+</script>
+{% endblock %}

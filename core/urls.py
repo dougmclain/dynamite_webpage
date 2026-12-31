@@ -1,6 +1,6 @@
 from django.urls import path
 from django.views.generic import RedirectView
-from . import views
+from . import proposal_views, views
 
 app_name = 'core'
 
@@ -47,6 +47,11 @@ urlpatterns = [
     # Instant quote: live price estimate, then a saved quote request
     path('quote/', views.quote, name='quote'),
     path('quote/sent/<str:token>/', views.quote_sent, name='quote_sent'),
+
+    # Instant tax proposal, and the proposal page that both it and /quote/ lead to
+    path('tax-proposal/', proposal_views.tax_proposal, name='tax_proposal'),
+    path('proposal/<slug:kind>/<str:token>/', proposal_views.proposal, name='proposal'),
+    path('proposal/<slug:kind>/<str:token>/reply/', proposal_views.proposal_reply, name='proposal_reply'),
 
     # Legal pages
     path('privacy-policy/', views.privacy_policy, name='privacy_policy'),

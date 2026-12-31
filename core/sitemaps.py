@@ -31,6 +31,7 @@ class StaticViewSitemap(Sitemap):
             "core:hoa_taxes",
             "core:hoa_management_company",
             "core:quote",
+            "core:tax_proposal",
             "core:wa_condo",
             "core:contact",
             "core:privacy_policy",

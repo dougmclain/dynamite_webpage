@@ -1,7 +1,21 @@
 from django.contrib import admin, messages
+from django.utils.html import format_html
 
 from . import crm
-from .models import QuoteAddOn, QuotePlan, QuotePriceBand, QuoteRequest, TaxInquiry
+from .models import QuoteAddOn, QuotePlan, QuotePriceBand, QuoteRequest, TaxInquiry, TaxProposal
+
+
+TRACKING = ("proposal_page", "view_count", "first_viewed_at", "last_viewed_at", "accepted_at", "accepted_by",
+            "questions")
+
+
+class ProposalPageLink:
+    """A link to the page the board sees. Opening it signed in here doesn't count as a view."""
+
+    @admin.display(description="Proposal page")
+    def proposal_page(self, obj):
+        from .proposal_views import proposal_url
+        return format_html('<a href="{0}" target="_blank" rel="noopener">Open the proposal</a>', proposal_url(obj))
 
 
 class QuotePriceBandInline(admin.TabularInline):
@@ -43,21 +57,22 @@ class QuoteAddOnAdmin(admin.ModelAdmin):
 
 
 @admin.register(QuoteRequest)
-class QuoteRequestAdmin(admin.ModelAdmin):
+class QuoteRequestAdmin(ProposalPageLink, admin.ModelAdmin):
     """Every request sent from /quote/. Doubles as the pipeline list: set the status as it moves."""
 
     list_display = ("reference", "created", "association_name", "units", "state", "plan_name",
-                    "estimate", "name", "phone", "status", "in_hoa_fiscal")
+                    "estimate", "name", "phone", "view_count", "accepted_at", "status", "in_hoa_fiscal")
     list_editable = ("status",)
     list_filter = ("status", "is_custom", "plan", "state")
     search_fields = ("association_name", "name", "email", "phone")
     date_hierarchy = "created"
     readonly_fields = ("created", "plan", "plan_name", "units", "state", "community_type",
                        "management_now", "addons", "is_custom", "monthly_estimate",
-                       "addons_annual", "annual_estimate", "crm_sent_at")
+                       "addons_annual", "annual_estimate", "crm_sent_at") + TRACKING
     actions = ["send_to_hoa_fiscal"]
     fieldsets = (
         ("Follow-up", {"fields": ("status", "staff_notes", "crm_sent_at")}),
+        ("Their proposal page", {"fields": TRACKING}),
         ("Who asked", {"fields": ("name", "association_name", "email", "phone", "notes")}),
         ("What they asked for", {"fields": ("created", "plan_name", "units", "state",
                                             "community_type", "management_now", "addons")}),
@@ -112,6 +127,31 @@ class TaxInquiryAdmin(admin.ModelAdmin):
         ("Who asked", {"fields": ("name", "email", "phone", "who", "organization", "notes")}),
         ("What they asked for", {"fields": ("created", "state", "associations", "units", "return_type",
                                             "state_return", "year_end", "behind")}),
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(TaxProposal)
+class TaxProposalAdmin(ProposalPageLink, admin.ModelAdmin):
+    """Every instant proposal from /tax-proposal/. Set the status as it moves."""
+
+    list_display = ("reference", "created", "association_name", "state", "last_filed", "total", "name", "phone",
+                    "view_count", "accepted_at", "status")
+    list_editable = ("status",)
+    list_filter = ("status", "state")
+    search_fields = ("association_name", "name", "email", "phone")
+    date_hierarchy = "created"
+    readonly_fields = ("created", "association_name", "state", "year_end_month", "last_filed", "extension",
+                       "proposal", "total", "crm_sent_at") + TRACKING
+    fieldsets = (
+        ("Follow-up", {"fields": ("status", "staff_notes", "crm_sent_at")}),
+        ("Their proposal page", {"fields": TRACKING}),
+        ("Who asked", {"fields": ("name", "email", "phone", "notes")}),
+        ("What they told us", {"fields": ("created", "association_name", "state", "year_end_month", "last_filed",
+                                          "extension")}),
+        ("What they were shown", {"fields": ("total", "proposal")}),
     )
 
     def has_add_permission(self, request):
