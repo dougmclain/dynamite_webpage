@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static honeypot %}
+
+{% block title %}Instant HOA Tax Return Proposal | Dynamite Management{% endblock %}
+{% block meta_description %}Answer four questions and get a tax return proposal for your HOA or condo association right away. Form 1120-H is {{ price_1120h }} flat. Behind on filing? See what catching up costs.{% endblock %}
+{% block og_title %}Instant HOA Tax Return Proposal{% endblock %}
+{% block og_description %}Four questions, and your association's tax return proposal is on screen. Form 1120-H is {{ price_1120h }} flat.{% endblock %}
+{% block extra_css %}<link href="{% static 'css/quote.css' %}" rel="stylesheet"><link href="{% static 'css/proposal.css' %}" rel="stylesheet">{% endblock %}
+
+{% block content %}
+<div class="location-header py-3">
+    <div class="container-fluid px-4">
+        <h1 class="location-main-title">Your tax return proposal, right now</h1>
+        <p class="quote-lead mb-0">Four questions about your association. The proposal opens as soon as you send them.</p>
+    </div>
+</div>
+
+<section class="quote-section py-4 py-lg-5">
+    <div class="container">
+        {% if errors %}
+        <div class="alert alert-danger" role="alert" id="proposalErrors">
+            <strong>Please fix the following and send again:</strong>
+            <ul class="mb-0 mt-1">{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+        <form method="post" action="{% url 'core:tax_proposal' %}" id="taxProposalForm">
+            {% csrf_token %}
+            {% render_honeypot_field %}
+            <input type="hidden" name="started" value="{{ started }}">
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="quote-card">
+                        <h2 class="quote-step">Your association</h2>
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label for="tp-state" class="form-label">State *</label>
+                                <select class="form-select form-select-lg" id="tp-state" name="state" required>
+                                    <option value="">Select a state</option>
+                                    {% for code, label in states %}<option value="{{ code }}"{% if initial.state == code %} selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="tp-month" class="form-label">Your tax year ends in *</label>
+                                <select class="form-select form-select-lg" id="tp-month" name="year_end_month" required>
+                                    {% for value, label in months %}<option value="{{ value }}"{% if initial.year_end_month == value %} selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <p class="quote-hint mt-1 mb-0">December for most associations.</p>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="tp-filed" class="form-label">Last tax year you filed a return for *</label>
+                                <select class="form-select form-select-lg" id="tp-filed" name="last_filed" required>
+                                    <option value="">Choose one</option>
+                                    {% for value, label in last_filed_choices %}<option value="{{ value }}"{% if initial.last_filed == value %} selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <p class="quote-hint mt-1 mb-0">Behind a few years? It happens often. Pick the last one you know was filed.</p>
+                            </div>
+                            <div class="col-sm-6">
+                                <label for="tp-extension" class="form-label">Was an extension filed for any year since?</label>
+                                <select class="form-select form-select-lg" id="tp-extension" name="extension">
+                                    {% for value, label in extension_choices %}<option value="{{ value }}"{% if initial.extension == value or not initial.extension and value == 'unsure' %} selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                                <p class="quote-hint mt-1 mb-0">Not sure is fine. We check.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="quote-card">
+                        <h2 class="quote-step">What it costs</h2>
+                        <ul class="proposal-price-list">
+                            <li><span>Form 1120-H, the return most associations file</span><strong>{{ price_1120h }}</strong></li>
+                            <li><span>Form 1120, when a year is too late for 1120-H or the numbers call for it</span><strong>{{ price_1120 }}</strong></li>
+                            <li><span>State return, only where your state wants one</span><strong>{{ price_state }}</strong></li>
+                            <li><span>City or county return, only where one is required</span><strong>{{ price_state }}</strong></li>
+                        </ul>
+                        <p class="quote-hint mb-0">Each price is per return, the same for any size of association. We work out which ones you need.</p>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="quote-summary">
+                        <h2 class="quote-summary-title">Who is it for?</h2>
+                        <div class="mb-3"><label for="tp-association" class="form-label">Association name *</label>
+                            <input type="text" class="form-control" id="tp-association" name="association_name" value="{{ initial.association_name }}" maxlength="160" autocomplete="organization" required></div>
+                        <div class="mb-3"><label for="tp-name" class="form-label">Your name *</label>
+                            <input type="text" class="form-control" id="tp-name" name="name" value="{{ initial.name }}" maxlength="120" autocomplete="name" required></div>
+                        <div class="mb-3"><label for="tp-email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="tp-email" name="email" value="{{ initial.email }}" autocomplete="email" required></div>
+                        <div class="mb-3"><label for="tp-phone" class="form-label">Phone <span class="quote-optional">(optional)</span></label>
+                            <input type="tel" class="form-control" id="tp-phone" name="phone" value="{{ initial.phone }}" maxlength="30" autocomplete="tel"></div>
+                        <div class="mb-3"><label for="tp-notes" class="form-label">Anything we should know? <span class="quote-optional">(optional)</span></label>
+                            <textarea class="form-control" id="tp-notes" name="notes" rows="2" maxlength="3000">{{ initial.notes }}</textarea></div>
+                        {% if turnstile_site_key %}<div class="mb-3"><div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}" data-theme="light"></div></div>{% endif %}
+                        <button type="submit" class="btn quote-submit w-100">Create my proposal</button>
+                        <p class="quote-fineprint mt-3 mb-0">Managing several associations? <a href="{% url 'core:hoa_taxes' %}#portfolio">Ask for a portfolio price</a>.</p>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+{% block extra_js %}{% if turnstile_site_key %}<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>{% endif %}{% endblock %}

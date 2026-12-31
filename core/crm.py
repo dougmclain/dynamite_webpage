@@ -127,6 +127,40 @@ def send_quote(quote, request=None):
         return False
 
 
+def tax_proposal_payload(proposal, request=None):
+    lines = proposal.proposal.get('lines', [])
+    payload = {
+        'external_id': f'tax-proposal:{proposal.pk}',
+        'source': 'quote',
+        'association_name': proposal.association_name,
+        'state': proposal.state,
+        'contact_name': proposal.name,
+        'contact_email': proposal.email,
+        'contact_phone': proposal.phone,
+        'service': 'HOA tax return preparation',
+        'annual_estimate': str(proposal.total),
+        'quote_reference': proposal.reference,
+        'quote_lines': [{'name': line['name'], 'quantity': None, 'annual': line['amount'], 'note': line['note']}
+                        for line in lines[:30]],
+        'message': proposal.notes,
+    }
+    payload.update(attribution(request))
+    return payload
+
+
+def send_tax_proposal(proposal, request=None):
+    """Send a saved tax proposal and stamp it when it lands."""
+    try:
+        if not send(tax_proposal_payload(proposal, request)):
+            return False
+        proposal.crm_sent_at = timezone.now()
+        proposal.save(update_fields=['crm_sent_at'])
+        return True
+    except Exception:  # noqa: BLE001 - see send_quote
+        logger.exception("send_tax_proposal failed for %s", getattr(proposal, 'pk', None))
+        return False
+
+
 def send_contact(first_name, last_name, email, phone, comments, request=None):
     """Send a contact-form message."""
     try:

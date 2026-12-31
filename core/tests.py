@@ -14,6 +14,7 @@ from content_pipeline.models import Lead
 from . import crm
 from .models import QuoteAddOn, QuotePlan, QuoteRequest
 from .pitch import MARK, looks_like_pitch
+from .proposal_views import PROPOSAL_SALT
 from .quotes import build_quote, pricing_payload
 from .views import CONTACT_SALT, QUOTE_SALT
 
@@ -169,9 +170,9 @@ class QuotePageTests(TestCase):
         # The link is signed with the time it was made, so read the one that came back
         # instead of signing another.
         self.assertEqual(response.status_code, 302)
-        match = resolve(response.url)
-        self.assertEqual(match.view_name, "core:quote_sent")
-        self.assertEqual(signing.loads(match.kwargs["token"], salt=QUOTE_SALT), saved.pk)
+        match = resolve(response.url.split("?")[0])
+        self.assertEqual(match.view_name, "core:proposal")
+        self.assertEqual(signing.loads(match.kwargs["token"], salt=PROPOSAL_SALT), ["service", saved.pk])
         self.assertEqual(saved.monthly_estimate, Decimal("500"))
         self.assertEqual(saved.addons_annual, Decimal("300"))
         self.assertEqual(saved.annual_estimate, Decimal("6300"))
@@ -191,7 +192,7 @@ class QuotePageTests(TestCase):
     def test_confirmation_page_shows_the_estimate(self):
         response = self.client.post(reverse("core:quote"), self.valid_post(), follow=True)
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Thank you, Pat")
+        self.assertContains(response, "Prepared for Pat Treasurer")
         self.assertContains(response, "$500")
         self.assertContains(response, "$6,300")
         self.assertContains(response, "noindex")
@@ -201,7 +202,7 @@ class QuotePageTests(TestCase):
         saved = QuoteRequest.objects.get()
         self.assertTrue(saved.is_custom)
         self.assertIsNone(saved.monthly_estimate)
-        self.assertContains(response, "Custom quote")
+        self.assertContains(response, "Custom price")
         self.assertIn("CUSTOM QUOTE", mail.outbox[0].subject)
 
     def test_missing_details_are_reported_and_nothing_is_saved(self):
@@ -723,7 +724,7 @@ class StateTaxPageTests(TestCase):
         response = self.client.get(reverse("core:hoa_taxes_state", args=["arizona"]))
         self.assertContains(response, "Form 120A")
         self.assertContains(response, "the Arizona return for $100")
-        self.assertContains(response, "?state=AZ&amp;state_return=1#tax-request")
+        self.assertContains(response, "/tax-proposal/?state=AZ")
 
     def test_state_without_a_return_says_175_is_the_whole_bill(self):
         response = self.client.get(reverse("core:hoa_taxes_state", args=["florida"]))

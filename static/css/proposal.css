@@ -1,0 +1,94 @@
+/* The web proposal (/proposal/...) and the short form that makes one (/tax-proposal/). */
+
+.proposal { background: #fff; color: #26323f; }
+
+.proposal-hero {
+    position: relative;
+    background: radial-gradient(120% 140% at 100% 0%, #0a4a86 0%, #003366 45%, #001f40 100%);
+    color: #fff;
+    padding: clamp(2.5rem, 7vw, 5rem) 0 clamp(2rem, 5vw, 3.5rem);
+}
+.proposal-kind { color: #ffb08c; font-size: 1.1rem; font-weight: 500; margin: 0 0 0.5rem; }
+.proposal-name { font-size: clamp(2.1rem, 6vw, 4rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 0.75rem; max-width: 18ch; text-wrap: balance; overflow-wrap: anywhere; }
+.proposal-meta { color: #c4d5e6; margin: 0; }
+.proposal-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.9rem; }
+.proposal-hero-grid { display: grid; gap: clamp(1.75rem, 4vw, 3rem); }
+.proposal-print-logo { display: none; }
+@media (min-width: 992px) { .proposal-hero-grid { grid-template-columns: 7fr 5fr; align-items: end; } }
+.proposal-figure { font-size: clamp(3.5rem, 13vw, 6.5rem); font-weight: 700; line-height: 0.95; letter-spacing: -0.04em; margin: 0; font-variant-numeric: tabular-nums; }
+.proposal-unit { font-size: clamp(1.2rem, 3vw, 1.75rem); color: #c4d5e6; margin: 0; }
+.proposal-summary { font-size: 1.2rem; margin: 1rem 0 0; max-width: 46ch; }
+.proposal-status { display: inline-block; margin: 1.25rem 0 0; padding: 0.4rem 0.9rem; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 6px; }
+
+.proposal-fuse { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: #46627f; }
+.proposal-burn { position: absolute; left: 0; top: 0; height: 100%; width: 6%; background: var(--dynamite-orange); }
+.proposal-burn i { position: absolute; right: -7px; top: -5px; width: 14px; height: 14px; border-radius: 50%; background: #fff3d6; box-shadow: 0 0 10px 4px #ffb347, 0 0 26px 10px rgba(255, 111, 49, 0.7); }
+
+.proposal-body { padding-top: clamp(2rem, 5vw, 3.5rem); padding-bottom: 4rem; }
+.proposal section + section { margin-top: 2.75rem; }
+.proposal-body h2 { font-size: 1.45rem; font-weight: 700; color: var(--dynamite-navy); margin: 0 0 1rem; text-wrap: balance; }
+
+.proposal-lines { list-style: none; padding: 0; margin: 0; }
+.proposal-lines li, .proposal-total, .proposal-option { display: flex; justify-content: space-between; gap: 0 1.5rem; }
+.proposal-lines li { padding: 0.9rem 0; border-bottom: 1px solid #dfe5ec; }
+.proposal-lines li div > span, .proposal-option div > span { display: block; color: #55626f; font-size: 0.97rem; }
+.proposal-lines b, .proposal-total b, .proposal-option b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.proposal-lines-small li { padding: 0.5rem 0; }
+.proposal-lines-small b { font-weight: 500; }
+.proposal-total { align-items: baseline; font-size: 1.15rem; margin: 0; padding: 1rem 0 0; color: var(--dynamite-navy); }
+.proposal-total b { font-size: 1.9rem; }
+
+.proposal-option { flex-wrap: wrap; padding: 1rem 0; border-top: 1px solid #dfe5ec; }
+.proposal-option > div { flex: 1 1 16rem; }
+.proposal-try { flex: 1 0 100%; display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; cursor: pointer; color: var(--dynamite-light-blue); }
+.proposal-try .form-check-input { margin: 0; width: 1.3rem; height: 1.3rem; }
+
+.proposal .proposal-notes { background: #fff4ee; border-radius: 10px; padding: 1.25rem 1.4rem; }
+.proposal-notes p { margin: 0; }
+.proposal-notes p + p { margin-top: 0.8rem; }
+
+.proposal-included { padding-left: 1.2rem; margin: 0; }
+.proposal-included li { margin-bottom: 0.5rem; }
+.proposal-included li::marker { color: var(--dynamite-orange); }
+
+.proposal-person { display: flex; gap: 1.25rem; align-items: center; }
+.proposal-person img { border-radius: 50%; object-fit: cover; flex: none; }
+.proposal-person p { margin: 0; }
+
+.proposal-card { background: #f3f6fa; border-radius: 12px; padding: 1.5rem; }
+.proposal .proposal-card + .proposal-card { margin-top: 1.25rem; }
+.proposal-card h2 { font-size: 1.3rem; }
+.proposal-steps { padding-left: 1.3rem; margin: 0 0 1.25rem; }
+.proposal-steps li { margin-bottom: 0.45rem; }
+.proposal-steps li::marker { font-weight: 700; color: var(--dynamite-navy); }
+.proposal-quiet { background: #fff; color: var(--dynamite-navy); border: 1px solid #9db0c4; font-weight: 500; min-height: 2.75rem; }
+.proposal-quiet:hover, .proposal-quiet:focus-visible { background: var(--dynamite-navy); color: #fff; }
+.proposal-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.proposal-actions .btn { flex: 1 1 auto; }
+.proposal-small { color: #55626f; font-size: 0.92rem; margin: 0.75rem 0 0; }
+.proposal-contact { margin: 1.5rem 0 0; }
+
+.proposal-price-list { list-style: none; padding: 0; margin: 0 0 1rem; }
+.proposal-price-list li { display: flex; justify-content: space-between; gap: 1.5rem; padding: 0.6rem 0; border-bottom: 1px solid #dfe5ec; }
+
+@media print {
+    @page { margin: 14mm; }
+    .top-header, header.top-header, nav, footer, .proposal-fuse, iframe { display: none !important; }
+    .proposal-hero { background: none; color: #000; padding: 0 0 6mm; border-bottom: 2px solid #003366; }
+    .proposal-kind, .proposal-meta, .proposal-unit { color: #333; }
+    .proposal-name { font-size: 26pt; color: #003366; max-width: none; }
+    .proposal-figure { font-size: 34pt; color: #003366; }
+    .proposal-hero-grid { display: block; }
+    .proposal-print-logo { display: block; height: 16mm; margin-bottom: 6mm; }
+    .proposal-price { margin-top: 5mm; }
+    .proposal .row { --bs-gutter-x: 0; }
+    .proposal .container { padding-left: 0; padding-right: 0; }
+    .proposal-status { border-color: #888; }
+    .proposal-body { padding: 6mm 0 0; }
+    .proposal section + section { margin-top: 7mm; }
+    .proposal-body .row > * { width: 100%; max-width: 100%; flex: 0 0 100%; }
+    .proposal-lines li, .proposal-option, .proposal-card, .proposal-person { break-inside: avoid; }
+    .proposal-body h2 { break-after: avoid; }
+    .proposal-card, .proposal .proposal-notes { background: none; border: 1px solid #bbb; }
+    .proposal a { color: inherit; text-decoration: none; }
+}

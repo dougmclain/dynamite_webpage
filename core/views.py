@@ -10,6 +10,7 @@ from content_pipeline.leads import record_lead
 from . import crm, pitch, state_taxes
 from .forms import ContactForm, QuoteRequestForm, TaxInquiryForm
 from .models import QuoteRequest, TaxInquiry
+from .proposal_views import proposal_url
 from .quotes import US_STATES, active_plans, build_quote, pricing_payload
 from honeypot.decorators import check_honeypot  # Add this import
 from decimal import Decimal
@@ -375,9 +376,7 @@ def hoa_taxes_state(request, state_slug):
         },
     ]
     same_group = [s for s in state_taxes.states_in_group(state['group']) if s['code'] != state['code']]
-    request_url = reverse('core:hoa_taxes') + f"?state={state['code']}"
-    if may_owe:
-        request_url += '&state_return=1'
+    request_url = reverse('core:tax_proposal') + f"?state={state['code']}"
     return render(request, 'core/hoa_taxes_state.html', {
         'state': state,
         'meta_description': description,
@@ -387,7 +386,7 @@ def hoa_taxes_state(request, state_slug):
         'all_states': state_taxes.STATE_TAXES,
         'may_owe': may_owe,
         'price_text': state_taxes.price_text(state),
-        'request_url': request_url + '#tax-request',
+        'request_url': request_url,
         'federal_price': state_taxes.FEDERAL_PRICE,
         'state_price': state_taxes.STATE_PRICE,
         'both_price': state_taxes.FEDERAL_PRICE + state_taxes.STATE_PRICE,
@@ -646,7 +645,7 @@ def quote(request):
             _notify_quote_request(request, saved)
             record_lead(request, 'quote')
             crm.send_quote(saved, request)
-            return redirect('core:quote_sent', token=signing.dumps(saved.pk, salt=QUOTE_SALT))
+            return redirect(proposal_url(saved) + '?new=1')
         else:
             for field_errors in form.errors.values():
                 errors.extend(field_errors)
@@ -693,35 +692,13 @@ def quote(request):
 
 
 def quote_sent(request, token):
-    """Confirmation page: the estimate the board was shown, behind an unguessable link."""
+    """Links to the old confirmation page, sent before quotes became proposals."""
     try:
         pk = signing.loads(token, salt=QUOTE_SALT, max_age=QUOTE_LINK_MAX_AGE)
         saved = QuoteRequest.objects.get(pk=pk)
     except (signing.BadSignature, QuoteRequest.DoesNotExist, TypeError, ValueError):
         raise Http404('Quote not found')
-    lines = []
-    if not saved.is_custom:
-        lines.append((
-            f'{saved.plan_name}, {saved.units} unit{"" if saved.units == 1 else "s"}',
-            f'{_money(saved.monthly_estimate * 12)} a year',
-        ))
-        for item in saved.addons:
-            label = item['name'] + (f' x {item["quantity"]}' if item.get('quantity') else '')
-            if Decimal(item['annual']) == 0 and item.get('included'):
-                amount = 'Included'
-            else:
-                amount = f'{_money(Decimal(item["annual"]))} a year'
-                if item.get('price_note'):
-                    amount += f', {item["price_note"]}'
-            lines.append((label, amount))
-    return render(request, 'core/quote_sent.html', {
-        'quote': saved,
-        'first_name': saved.name.split()[0] if saved.name.split() else '',
-        'monthly_text': _money(saved.monthly_estimate) if saved.monthly_estimate is not None else '',
-        'annual_text': _money(saved.annual_estimate) if saved.annual_estimate is not None else '',
-        'lines': lines,
-        'robots_meta': 'noindex, nofollow',
-    })
+    return redirect(proposal_url(saved))
 
 
 # ---------------------------------------------------------------------------

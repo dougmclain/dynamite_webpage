@@ -171,7 +171,22 @@ class QuoteAddOn(models.Model):
         return f"{money(self.base_price)} a year"
 
 
-class QuoteRequest(models.Model):
+class ProposalTracking(models.Model):
+    """What happens to a proposal page after it is made (core.proposal_views)."""
+
+    first_viewed_at = models.DateTimeField("First opened", null=True, blank=True, editable=False)
+    last_viewed_at = models.DateTimeField("Last opened", null=True, blank=True, editable=False)
+    view_count = models.PositiveIntegerField("Times opened", default=0, editable=False)
+    accepted_at = models.DateTimeField("Asked to go ahead", null=True, blank=True, editable=False)
+    accepted_by = models.CharField(max_length=120, blank=True, editable=False)
+    questions = models.JSONField(default=list, blank=True, editable=False,
+                                 help_text="Asked from the proposal page, oldest first.")
+
+    class Meta:
+        abstract = True
+
+
+class QuoteRequest(ProposalTracking):
     STATUS_CHOICES = [
         ("new", "New"),
         ("contacted", "Contacted"),
@@ -294,3 +309,43 @@ class TaxInquiry(models.Model):
     @property
     def reference(self):
         return f"T-{self.pk:05d}" if self.pk else "T-new"
+
+
+class TaxProposal(ProposalTracking):
+    """An instant tax return proposal from /tax-proposal/, exactly as the board was shown it."""
+
+    MONTH_CHOICES = [(i, name) for i, name in enumerate(
+        ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+         "October", "November", "December"], start=1)]
+    EXTENSION_CHOICES = [("no", "No"), ("yes", "Yes"), ("unsure", "Not sure")]
+
+    created = models.DateTimeField(auto_now_add=True, db_index=True)
+    status = models.CharField(max_length=20, choices=QuoteRequest.STATUS_CHOICES, default="new", db_index=True)
+
+    association_name = models.CharField(max_length=160)
+    state = models.CharField(max_length=2)
+    year_end_month = models.PositiveSmallIntegerField("Tax year ends", choices=MONTH_CHOICES, default=12)
+    last_filed = models.CharField("Last tax year filed", max_length=10,
+                                  help_text="The year its last filed tax year ended in, 'never' or 'unsure'.")
+    extension = models.CharField("Filed an extension", max_length=10, choices=EXTENSION_CHOICES, default="unsure")
+
+    proposal = models.JSONField(default=dict, help_text="The lines and prices shown (core.proposals).")
+    total = models.DecimalField(max_digits=9, decimal_places=2)
+
+    name = models.CharField(max_length=120)
+    email = models.EmailField()
+    phone = models.CharField(max_length=30, blank=True)
+    notes = models.TextField(blank=True)
+
+    staff_notes = models.TextField(blank=True, help_text="Internal. Never shown to the board.")
+    crm_sent_at = models.DateTimeField("Sent to HOA Fiscal", null=True, blank=True, editable=False)
+
+    class Meta:
+        ordering = ["-created"]
+
+    def __str__(self):
+        return f"{self.reference} {self.association_name}"
+
+    @property
+    def reference(self):
+        return f"TP-{self.pk:05d}" if self.pk else "TP-new"
